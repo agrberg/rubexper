@@ -3,7 +3,7 @@ import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
 import { renderSvg } from './render/svg.ts';
-import { decodeHash, encodeHash, type RegexInput } from './url.ts';
+import { commentLink, decodeHash, encodeHash, locationHash, type RegexInput } from './url.ts';
 
 for (const [family, shades] of Object.entries(PALETTE)) {
   for (const [shade, hex] of Object.entries(shades)) {
@@ -48,7 +48,13 @@ function currentInput(): RegexInput {
 
 function render(): void {
   const input = currentInput();
-  history.replaceState(null, '', `#${encodeHash(input)}`);
+  history.replaceState(null, '', `${location.pathname}${location.search}${locationHash(input)}`);
+  if (input.source === '') {
+    currentSvg = '';
+    diagram.innerHTML = '';
+    errorBox.hidden = true;
+    return;
+  }
   try {
     currentSvg = renderSvg(parse(input.source, input.flags), input.flags);
     diagram.innerHTML = currentSvg;
@@ -99,7 +105,7 @@ window.addEventListener('hashchange', load);
 
 app.querySelector('#copy-link')!.addEventListener('click', async (event) => {
   const button = event.currentTarget as HTMLButtonElement;
-  await navigator.clipboard.writeText(`# ${location.origin}${location.pathname}#${encodeHash(currentInput())}`);
+  await navigator.clipboard.writeText(commentLink(`${location.origin}${location.pathname}`, currentInput()));
   button.textContent = 'Copied';
   setTimeout(() => (button.textContent = 'Copy link as comment'), 1500);
 });
