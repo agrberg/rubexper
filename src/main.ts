@@ -12,6 +12,7 @@ applyPalette();
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   ${renderHeader('home')}
+  <section id="workspace">
   <form id="form">
     <span class="slash">/</span>
     <input id="source" type="text" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
@@ -25,6 +26,7 @@ app.innerHTML = `
     <button type="button" id="download-svg">Download SVG</button>
     <button type="button" id="download-png">Download PNG</button>
   </div>
+  </section>
   <section id="examples">
     <details>
       <summary><h2>Examples</h2></summary>
