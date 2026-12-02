@@ -180,28 +180,69 @@ button:active {
 #examples {
   margin-top: 40px;
 }
-#examples h2 {
-  margin: 0 0 12px;
+#examples > details > summary {
   font-size: 2rem;
   letter-spacing: -0.025em;
 }
-#examples ul {
+#examples h2 {
+  display: inline;
   margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+#examples ul {
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
   display: grid;
   gap: 16px;
 }
-#examples a {
+summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--cyan-base);
+  font-weight: 600;
+  text-decoration: underline double;
+  text-underline-offset: 3px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: '';
+  display: inline-block;
+  margin-right: 0.45em;
+  border-top: 0.35em solid transparent;
+  border-bottom: 0.35em solid transparent;
+  border-left: 0.55em solid var(--magenta-base);
+  vertical-align: middle;
+  transition: transform 0.15s;
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+summary:hover {
+  color: var(--cyan-bright);
+}
+summary:focus-visible {
+  outline: 2px solid var(--cyan-base);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+details > :not(summary) {
+  margin-top: 8px;
+  margin-left: 1.15em;
+}
+details > a {
+  display: inline-block;
   font-weight: 600;
 }
-#examples code {
+details code {
   display: block;
-  margin-top: 2px;
   overflow-x: auto;
-  color: var(--cyan-deep);
+  color: var(--cyan-light);
 }
-#examples p {
-  margin: 4px 0 0;
-  color: var(--cyan-dim);
+details p {
+  margin-bottom: 0;
+  color: var(--cyan-pale);
 }

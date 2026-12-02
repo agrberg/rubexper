@@ -1,10 +1,11 @@
 import { applyPalette, renderFooter, renderHeader } from './chrome.ts';
+import { renderExample } from './example-html.ts';
 import { EXAMPLES } from './examples.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
 import { renderSvg } from './render/svg.ts';
-import { commentLink, decodeHash, encodeHash, locationHash, type RegexInput } from './url.ts';
+import { commentLink, decodeHash, locationHash, type RegexInput } from './url.ts';
 
 applyPalette();
 
@@ -25,8 +26,10 @@ app.innerHTML = `
     <button type="button" id="download-png">Download PNG</button>
   </div>
   <section id="examples">
-    <h2>Examples</h2>
-    <ul></ul>
+    <details>
+      <summary><h2>Examples</h2></summary>
+      <ul></ul>
+    </details>
   </section>
   ${renderFooter()}
 `;
@@ -65,18 +68,10 @@ function render(): void {
 
 function renderExamples(): void {
   const list = app.querySelector('#examples ul')!;
-  for (const { title, source, flags, note } of EXAMPLES) {
-    const item = document.createElement('li');
-    const link = Object.assign(document.createElement('a'), {
-      href: `#${encodeHash({ source, flags })}`,
-      textContent: title,
-    });
-    link.addEventListener('click', () => window.scrollTo({ top: 0 }));
-    const code = Object.assign(document.createElement('code'), { textContent: `/${source}/${flags}` });
-    const caption = Object.assign(document.createElement('p'), { textContent: note });
-    item.append(link, code, caption);
-    list.append(item);
-  }
+  list.innerHTML = EXAMPLES.map((example) => `<li>${renderExample(example)}</li>`).join('');
+  list.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('.show-diagram')) window.scrollTo({ top: 0 });
+  });
 }
 
 function load(): void {
