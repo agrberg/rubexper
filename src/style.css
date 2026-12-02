@@ -235,6 +235,34 @@ summary:focus-visible {
   outline-offset: 2px;
   border-radius: 4px;
 }
+.tagline {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.diagram {
+  overflow-x: auto;
+  border: 2px solid var(--cyan-base);
+  border-radius: 8px;
+}
+main section {
+  margin-top: 40px;
+}
+main h2 {
+  margin: 0 0 12px;
+  font-size: 2rem;
+  letter-spacing: -0.025em;
+}
+main section p {
+  line-height: 1.5;
+}
+.constructs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
 details > :not(summary) {
   margin-top: 8px;
   margin-left: 1.15em;
