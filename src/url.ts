@@ -10,6 +10,15 @@ export function encodeHash({ source, flags }: RegexInput): string {
   return encodeURIComponent(`/${source}/${flags}`);
 }
 
+// An empty pattern leaves the URL bare, so a first visit does not redirect.
+export function locationHash(input: RegexInput): string {
+  return input.source === '' ? '' : `#${encodeHash(input)}`;
+}
+
+export function commentLink(pageUrl: string, input: RegexInput): string {
+  return `# ${pageUrl}${locationHash(input)}`;
+}
+
 export function decodeHash(hash: string): RegexInput {
   const raw = hash.startsWith('#') ? hash.slice(1) : hash;
   let text: string;

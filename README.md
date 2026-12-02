@@ -30,6 +30,10 @@ bundle install && bundle exec rspec   # conformance spec against regexp_parser
 
 CI runs `format:check`, `lint`, `test`, and `build`, plus `bundle exec rspec` in a second job. Every push to `main` deploys to GitHub Pages after the tests pass.
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 ## More
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the parser, renderer, and conformance spec fit together.

@@ -1,22 +1,18 @@
+import { applyPalette, renderFooter, renderHeader } from './chrome.ts';
+import { renderExample } from './example-html.ts';
 import { EXAMPLES } from './examples.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
 import { renderSvg } from './render/svg.ts';
-import { decodeHash, encodeHash, type RegexInput } from './url.ts';
+import { commentLink, decodeHash, locationHash, type RegexInput } from './url.ts';
 
-for (const [family, shades] of Object.entries(PALETTE)) {
-  for (const [shade, hex] of Object.entries(shades)) {
-    document.documentElement.style.setProperty(`--${family}-${shade}`, hex);
-  }
-}
+applyPalette();
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
-  <header>
-    <h1>rubexper</h1>
-    <p>Railroad diagrams for Ruby (Onigmo) regular expressions.</p>
-  </header>
+  ${renderHeader('home')}
+  <section id="workspace">
   <form id="form">
     <span class="slash">/</span>
     <input id="source" type="text" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
@@ -30,10 +26,14 @@ app.innerHTML = `
     <button type="button" id="download-svg">Download SVG</button>
     <button type="button" id="download-png">Download PNG</button>
   </div>
-  <section id="examples">
-    <h2>Examples</h2>
-    <ul></ul>
   </section>
+  <section id="examples">
+    <details>
+      <summary><h2>Examples</h2></summary>
+      <ul></ul>
+    </details>
+  </section>
+  ${renderFooter()}
 `;
 
 const sourceInput = app.querySelector<HTMLInputElement>('#source')!;
@@ -48,7 +48,13 @@ function currentInput(): RegexInput {
 
 function render(): void {
   const input = currentInput();
-  history.replaceState(null, '', `#${encodeHash(input)}`);
+  history.replaceState(null, '', `${location.pathname}${location.search}${locationHash(input)}`);
+  if (input.source === '') {
+    currentSvg = '';
+    diagram.innerHTML = '';
+    errorBox.hidden = true;
+    return;
+  }
   try {
     currentSvg = renderSvg(parse(input.source, input.flags), input.flags);
     diagram.innerHTML = currentSvg;
@@ -64,18 +70,10 @@ function render(): void {
 
 function renderExamples(): void {
   const list = app.querySelector('#examples ul')!;
-  for (const { title, source, flags, note } of EXAMPLES) {
-    const item = document.createElement('li');
-    const link = Object.assign(document.createElement('a'), {
-      href: `#${encodeHash({ source, flags })}`,
-      textContent: title,
-    });
-    link.addEventListener('click', () => window.scrollTo({ top: 0 }));
-    const code = Object.assign(document.createElement('code'), { textContent: `/${source}/${flags}` });
-    const caption = Object.assign(document.createElement('p'), { textContent: note });
-    item.append(link, code, caption);
-    list.append(item);
-  }
+  list.innerHTML = EXAMPLES.map((example) => `<li>${renderExample(example)}</li>`).join('');
+  list.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('.show-diagram')) window.scrollTo({ top: 0 });
+  });
 }
 
 function load(): void {
@@ -99,7 +97,7 @@ window.addEventListener('hashchange', load);
 
 app.querySelector('#copy-link')!.addEventListener('click', async (event) => {
   const button = event.currentTarget as HTMLButtonElement;
-  await navigator.clipboard.writeText(`# ${location.origin}${location.pathname}#${encodeHash(currentInput())}`);
+  await navigator.clipboard.writeText(commentLink(`${location.origin}${location.pathname}`, currentInput()));
   button.textContent = 'Copied';
   setTimeout(() => (button.textContent = 'Copy link as comment'), 1500);
 });
