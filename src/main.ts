@@ -1,3 +1,4 @@
+import { applyPalette, renderFooter, renderHeader } from './chrome.ts';
 import { EXAMPLES } from './examples.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
@@ -5,18 +6,11 @@ import { PALETTE } from './render/palette.ts';
 import { renderSvg } from './render/svg.ts';
 import { commentLink, decodeHash, encodeHash, locationHash, type RegexInput } from './url.ts';
 
-for (const [family, shades] of Object.entries(PALETTE)) {
-  for (const [shade, hex] of Object.entries(shades)) {
-    document.documentElement.style.setProperty(`--${family}-${shade}`, hex);
-  }
-}
+applyPalette();
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
-  <header>
-    <h1>rubexper</h1>
-    <p>Railroad diagrams for Ruby (Onigmo) regular expressions.</p>
-  </header>
+  ${renderHeader('home')}
   <form id="form">
     <span class="slash">/</span>
     <input id="source" type="text" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
@@ -34,6 +28,7 @@ app.innerHTML = `
     <h2>Examples</h2>
     <ul></ul>
   </section>
+  ${renderFooter()}
 `;
 
 const sourceInput = app.querySelector<HTMLInputElement>('#source')!;

@@ -11,6 +11,11 @@ body {
   background: var(--night-page);
   color: var(--cyan-base);
 }
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 96px);
+}
 code {
   padding: 4px;
   background: var(--night-panel);
@@ -22,14 +27,74 @@ a {
 a:hover {
   color: var(--magenta-bright);
 }
+header {
+  position: relative;
+  margin-bottom: 32px;
+  padding: 24px 28px;
+  border: 3px solid var(--cyan-base);
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px var(--magenta-base);
+}
 header h1 {
-  margin: 0 0 8px;
-  font-size: 3rem;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+  line-height: 0;
+}
+.wordmark {
+  display: block;
+  height: 56px;
+  overflow: visible;
+}
+.wordmark .ink {
+  fill: var(--cyan-bright);
+}
+.wordmark .edge {
+  fill: var(--night-void);
+  stroke: var(--night-void);
+  stroke-width: 1;
+}
+.source-button {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--cyan-bright);
+  box-shadow: 0 4px 14px -2px var(--magenta-base);
+}
+.source-button svg {
+  width: 34px;
+  fill: var(--night-void);
+}
+.source-button:hover {
+  background: var(--cyan-light);
+  box-shadow: 0 4px 14px -2px var(--magenta-bright);
+}
+.source-button:focus-visible {
+  outline: 2px solid var(--cyan-pale);
+  outline-offset: 3px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+nav a[aria-current='page'] {
+  color: var(--cyan-bright);
+  font-style: normal;
+  text-decoration: underline;
+}
+footer {
+  margin-top: auto;
+  padding-top: 48px;
+  color: var(--cyan-dim);
+  font-size: 0.9rem;
 }
 header p {
-  margin: 0 0 24px;
+  margin: 0 0 16px;
   color: var(--magenta-base);
   font:
     300 1.25rem ui-monospace,
