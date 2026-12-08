@@ -15,8 +15,8 @@ export function locationHash(input: RegexInput): string {
   return input.source === '' ? '' : `#${encodeHash(input)}`;
 }
 
-export function commentLink(pageUrl: string, input: RegexInput): string {
-  return `# ${pageUrl}${locationHash(input)}`;
+export function shareLink(pageUrl: string, input: RegexInput): string {
+  return `${pageUrl}${locationHash(input)}`;
 }
 
 export function decodeHash(hash: string): RegexInput {

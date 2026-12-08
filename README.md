@@ -10,7 +10,7 @@ The page runs in the browser. The pattern stays in the URL hash, so the host nev
 
 The URL hash holds the pattern as a Ruby literal: `#<encodeURIComponent("/source/flags")>`. Flags are any of `m`, `i`, `x`, `n`, `u`. If the hash is not a `/…/flags` literal, the whole hash is the pattern with no flags.
 
-Click **Copy link as comment** to copy `# https://…#…`, ready to paste above a regex in Ruby code.
+Click **Copy link** to copy the page URL `https://…#…`. Put `# ` in front of it to paste it as a comment above a regex in Ruby code.
 
 Example: <https://agrberg.github.io/rubexper/#%2F(%3F%3Ea%2B%2B)%5Ch%7B2%7D%2Fx>
 
