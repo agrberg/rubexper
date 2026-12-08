@@ -1,4 +1,4 @@
-import { applyPalette, renderFooter, renderHeader } from './chrome.ts';
+import { applyPalette, renderDownloadIcon, renderFooter, renderHeader } from './chrome.ts';
 import { renderExample } from './example-html.ts';
 import { EXAMPLES } from './examples.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
@@ -22,9 +22,9 @@ app.innerHTML = `
   <div id="error" role="alert" hidden></div>
   <div id="diagram" aria-live="polite"></div>
   <div class="actions">
-    <button type="button" id="copy-link">Copy link</button>
-    <button type="button" id="download-svg">Download SVG</button>
-    <button type="button" id="download-png">Download PNG</button>
+    <button type="button" id="copy-link"><span>Copy link</span></button>
+    <button type="button" id="download-svg" aria-label="Download SVG">${renderDownloadIcon()}<span>SVG</span></button>
+    <button type="button" id="download-png" aria-label="Download PNG">${renderDownloadIcon()}<span>PNG</span></button>
   </div>
   </section>
   <section id="examples">
@@ -98,8 +98,9 @@ window.addEventListener('hashchange', load);
 app.querySelector('#copy-link')!.addEventListener('click', async (event) => {
   const button = event.currentTarget as HTMLButtonElement;
   await navigator.clipboard.writeText(shareLink(`${location.origin}${location.pathname}`, currentInput()));
-  button.textContent = 'Copied';
-  setTimeout(() => (button.textContent = 'Copy link'), 1500);
+  const label = button.querySelector('span')!;
+  label.textContent = 'Copied';
+  setTimeout(() => (label.textContent = 'Copy link'), 1500);
 });
 
 app.querySelector('#download-svg')!.addEventListener('click', () => {

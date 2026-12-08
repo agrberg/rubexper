@@ -172,13 +172,24 @@ input:focus {
   gap: 12px;
 }
 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
   padding: 8px 16px;
+  white-space: nowrap;
+  font: inherit;
   border: 0;
   border-radius: 8px;
   background: var(--cyan-bright);
   color: var(--night-void);
   box-shadow: 0 4px 6px -1px var(--magenta-base);
   cursor: pointer;
+}
+button svg {
+  width: 14px;
+  fill: currentColor;
 }
 button:hover {
   background: var(--cyan-light);
@@ -296,6 +307,12 @@ details p {
   }
   header p {
     font-size: 1rem;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions button {
+    flex: 1 1 auto;
   }
   .source-button {
     width: 44px;

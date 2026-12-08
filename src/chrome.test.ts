@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderFooter, renderHeader, renderSourceButton } from './chrome.ts';
+import { renderDownloadIcon, renderFooter, renderHeader, renderSourceButton } from './chrome.ts';
 
 const BASE = '/rubexper/';
 const CURRENT = 'aria-current="page"';
@@ -55,6 +55,15 @@ describe('renderSourceButton', () => {
     expect(html).toContain('aria-label="Source on GitHub"');
     expect(html).toContain('class="source-button"');
     expect(html).toContain('<svg');
+  });
+});
+
+describe('renderDownloadIcon', () => {
+  it('is a decorative pixel svg with a drawn path', () => {
+    const html = renderDownloadIcon();
+    expect(html).toContain('<svg');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toMatch(/<path d="M\d/);
   });
 });
 
