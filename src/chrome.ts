@@ -21,11 +21,13 @@ export function renderHeader(current: Page, base: string = import.meta.env.BASE_
   <header>
     <h1>${renderWordmark('rubexper')}</h1>
     <p>Railroad diagrams for Ruby regular expressions.</p>
-    <nav aria-label="Site">
-      ${link('home', base, 'Home')}
-      ${link('docs', `${base}docs.html`, 'Documentation')}
-    </nav>
-    ${renderSourceButton()}
+    <div class="header-row">
+      <nav aria-label="Site">
+        ${link('home', base, 'Home')}
+        ${link('docs', `${base}docs.html`, 'Documentation')}
+      </nav>
+      ${renderSourceButton()}
+    </div>
   </header>`;
 }
 
