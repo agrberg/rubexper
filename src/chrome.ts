@@ -31,12 +31,14 @@ export function renderHeader(current: Page, base: string = import.meta.env.BASE_
   </header>`;
 }
 
-const CODE_ICON = (() => {
-  const open = ['..#.', '.#..', '#...', '.#..', '..#.'];
-  const slash = ['..#', '..#', '.#.', '#..', '#..'];
-  const close = ['#...', '.#..', '..#.', '.#..', '#...'];
-  return open.map((row, index) => `${row}.${slash[index]}.${close[index]}`);
-})();
+// prettier-ignore
+const CODE_ICON = [
+  '..#....#.#...',
+  '.#.....#..#..',
+  '#.....#....#.',
+  '.#...#....#..',
+  '..#..#...#...',
+];
 
 // prettier-ignore
 const DOWNLOAD_ICON = [
