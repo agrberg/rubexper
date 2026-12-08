@@ -1,11 +1,11 @@
-import { applyPalette, renderFooter, renderHeader } from './chrome.ts';
+import { applyPalette, renderDownloadIcon, renderFooter, renderHeader } from './chrome.ts';
 import { renderExample } from './example-html.ts';
 import { EXAMPLES } from './examples.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
 import { renderSvg } from './render/svg.ts';
-import { commentLink, decodeHash, locationHash, type RegexInput } from './url.ts';
+import { shareLink, decodeHash, locationHash, type RegexInput } from './url.ts';
 
 applyPalette();
 
@@ -15,16 +15,16 @@ app.innerHTML = `
   <section id="workspace">
   <form id="form">
     <span class="slash">/</span>
-    <input id="source" type="text" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
+    <input id="source" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
     <span class="slash">/</span>
-    <input id="flags" type="text" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
+    <input id="flags" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
   </form>
   <div id="error" role="alert" hidden></div>
   <div id="diagram" aria-live="polite"></div>
   <div class="actions">
-    <button type="button" id="copy-link">Copy link as comment</button>
-    <button type="button" id="download-svg">Download SVG</button>
-    <button type="button" id="download-png">Download PNG</button>
+    <button type="button" id="copy-link"><span>Copy link</span></button>
+    <button type="button" id="download-svg" aria-label="Download SVG">${renderDownloadIcon()}<span>SVG</span></button>
+    <button type="button" id="download-png" aria-label="Download PNG">${renderDownloadIcon()}<span>PNG</span></button>
   </div>
   </section>
   <section id="examples">
@@ -97,9 +97,10 @@ window.addEventListener('hashchange', load);
 
 app.querySelector('#copy-link')!.addEventListener('click', async (event) => {
   const button = event.currentTarget as HTMLButtonElement;
-  await navigator.clipboard.writeText(commentLink(`${location.origin}${location.pathname}`, currentInput()));
-  button.textContent = 'Copied';
-  setTimeout(() => (button.textContent = 'Copy link as comment'), 1500);
+  await navigator.clipboard.writeText(shareLink(`${location.origin}${location.pathname}`, currentInput()));
+  const label = button.querySelector('span')!;
+  label.textContent = 'Copied';
+  setTimeout(() => (label.textContent = 'Copy link'), 1500);
 });
 
 app.querySelector('#download-svg')!.addEventListener('click', () => {

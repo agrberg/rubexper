@@ -21,23 +21,42 @@ export function renderHeader(current: Page, base: string = import.meta.env.BASE_
   <header>
     <h1>${renderWordmark('rubexper')}</h1>
     <p>Railroad diagrams for Ruby regular expressions.</p>
-    <nav aria-label="Site">
-      ${link('home', base, 'Home')}
-      ${link('docs', `${base}docs.html`, 'Documentation')}
-    </nav>
-    ${renderSourceButton()}
+    <div class="header-row">
+      <nav aria-label="Site">
+        ${link('home', base, 'Home')}
+        ${link('docs', `${base}docs.html`, 'Documentation')}
+      </nav>
+      ${renderSourceButton()}
+    </div>
   </header>`;
 }
 
-const CODE_ICON = (() => {
-  const open = ['..#.', '.#..', '#...', '.#..', '..#.'];
-  const slash = ['..#', '..#', '.#.', '#..', '#..'];
-  const close = ['#...', '.#..', '..#.', '.#..', '#...'];
-  return open.map((row, index) => `${row}.${slash[index]}.${close[index]}`);
-})();
+// prettier-ignore
+const CODE_ICON = [
+  '..#....#.#...',
+  '.#.....#..#..',
+  '#.....#....#.',
+  '.#...#....#..',
+  '..#..#...#...',
+];
+
+// prettier-ignore
+const DOWNLOAD_ICON = [
+  '...#...',
+  '...#...',
+  '.#.#.#.',
+  '..###..',
+  '...#...',
+  '.......',
+  '#######',
+];
+
+export function renderDownloadIcon(): string {
+  return `<svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(DOWNLOAD_ICON)}"/></svg>`;
+}
 
 export function renderSourceButton(): string {
-  return `<a class="source-button" href="${SOURCE_URL}" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 13 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(CODE_ICON)}"/></svg></a>`;
+  return `<a class="source-button" href="${SOURCE_URL}" target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 13 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(CODE_ICON)}"/></svg></a>`;
 }
 
 export function renderFooter(): string {

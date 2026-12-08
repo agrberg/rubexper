@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commentLink, decodeHash, encodeHash, locationHash } from './url.ts';
+import { shareLink, decodeHash, encodeHash, locationHash } from './url.ts';
 
 describe('url hash', () => {
   it('round-trips a pattern that looks like a literal', () => {
@@ -30,16 +30,16 @@ describe('url hash', () => {
   });
 });
 
-describe('commentLink', () => {
+describe('shareLink', () => {
   const base = 'https://example.test/rubexper/';
 
-  it('is a Ruby comment holding the page URL and the encoded literal', () => {
+  it('is the page URL followed by the encoded literal', () => {
     const input = { source: 'a+', flags: 'i' };
-    expect(commentLink(base, input)).toBe(`# ${base}#${encodeHash(input)}`);
+    expect(shareLink(base, input)).toBe(`${base}#${encodeHash(input)}`);
   });
 
   it('has no hash for an empty pattern, even with flags', () => {
-    expect(commentLink(base, { source: '', flags: 'ix' })).toBe(`# ${base}`);
+    expect(shareLink(base, { source: '', flags: 'ix' })).toBe(base);
   });
 });
 
