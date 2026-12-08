@@ -15,9 +15,9 @@ app.innerHTML = `
   <section id="workspace">
   <form id="form">
     <span class="slash">/</span>
-    <input id="source" type="text" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
+    <input id="source" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
     <span class="slash">/</span>
-    <input id="flags" type="text" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
+    <input id="flags" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
   </form>
   <div id="error" role="alert" hidden></div>
   <div id="diagram" aria-live="polite"></div>
