@@ -54,7 +54,7 @@ export function renderDownloadIcon(): string {
 }
 
 export function renderSourceButton(): string {
-  return `<a class="source-button" href="${SOURCE_URL}" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 13 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(CODE_ICON)}"/></svg></a>`;
+  return `<a class="source-button" href="${SOURCE_URL}" target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 13 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(CODE_ICON)}"/></svg></a>`;
 }
 
 export function renderFooter(): string {

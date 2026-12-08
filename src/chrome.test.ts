@@ -56,6 +56,12 @@ describe('renderSourceButton', () => {
     expect(html).toContain('class="source-button"');
     expect(html).toContain('<svg');
   });
+
+  it('opens in a new tab without handing the page to the new tab', () => {
+    const html = renderSourceButton();
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+  });
 });
 
 describe('renderDownloadIcon', () => {
