@@ -5,7 +5,8 @@ import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
 import { renderSvg } from './render/svg.ts';
-import { shareLink, decodeHash, locationHash, type RegexInput } from './url.ts';
+import type { TestBox } from './tests-box.ts';
+import { shareLink, decodeLink, locationHash, type RegexInput } from './url.ts';
 
 applyPalette();
 
@@ -21,10 +22,19 @@ app.innerHTML = `
   </form>
   <div id="error" role="alert" hidden></div>
   <div id="diagram" aria-live="polite"></div>
+  <details id="tests">
+    <summary>Test strings</summary>
+    <div id="tests-body"></div>
+  </details>
   <div class="actions">
-    <button type="button" id="copy-link"><span>Copy link</span></button>
-    <button type="button" id="download-svg" aria-label="Download SVG">${renderDownloadIcon()}<span>SVG</span></button>
-    <button type="button" id="download-png" aria-label="Download PNG">${renderDownloadIcon()}<span>PNG</span></button>
+    <div class="button-group">
+      <button type="button" id="copy-link"><span>Copy link</span></button>
+      <button type="button" id="copy-link-strings" hidden><span></span></button>
+    </div>
+    <div class="button-group">
+      <button type="button" id="download-svg" aria-label="Download SVG">${renderDownloadIcon()}<span>SVG</span></button>
+      <button type="button" id="download-png" aria-label="Download PNG">${renderDownloadIcon()}<span>PNG</span></button>
+    </div>
   </div>
   </section>
   <section id="examples">
@@ -40,15 +50,66 @@ const sourceInput = app.querySelector<HTMLInputElement>('#source')!;
 const flagsInput = app.querySelector<HTMLInputElement>('#flags')!;
 const errorBox = app.querySelector<HTMLDivElement>('#error')!;
 const diagram = app.querySelector<HTMLDivElement>('#diagram')!;
+const testsDetails = app.querySelector<HTMLDetailsElement>('#tests')!;
+const copyWithStrings = app.querySelector<HTMLButtonElement>('#copy-link-strings')!;
 let currentSvg = '';
+let testRows: string[] = [];
+let testBox: Promise<TestBox | undefined> | undefined;
+const ADDRESS_BAR_DELAY_MS = 250;
 
 function currentInput(): RegexInput {
   return { source: sourceInput.value, flags: flagsInput.value.replace(/[^mixnu]/g, '') };
 }
 
+function filledRows(): string[] {
+  return testRows.filter((row) => row !== '');
+}
+
+let addressBarTimer: ReturnType<typeof setTimeout> | undefined;
+
+// Safari throws after 100 `replaceState` calls in 10 s, so the address bar waits for a pause in typing.
+function writeAddressBar(): void {
+  try {
+    history.replaceState(null, '', `${location.pathname}${location.search}${locationHash(currentInput(), testRows)}`);
+  } catch {
+    // The address bar misses one update. The next pause in typing writes it again.
+  }
+}
+
+function syncAddressBar(): void {
+  clearTimeout(addressBarTimer);
+  addressBarTimer = setTimeout(writeAddressBar, ADDRESS_BAR_DELAY_MS);
+  const count = filledRows().length;
+  copyWithStrings.hidden = count === 0;
+  copyWithStrings.querySelector('span')!.textContent = `Copy w/ ${count} ${count === 1 ? 'test' : 'tests'}`;
+}
+
+// The engine and its Worker load here, on the first open, and not before.
+function openTestBox(): Promise<TestBox | undefined> {
+  const body = app.querySelector<HTMLElement>('#tests-body')!;
+  testBox ??= import('./tests-box.ts')
+    .then(({ mountTestBox }) =>
+      mountTestBox(body, {
+        input: currentInput(),
+        rows: testRows,
+        onChange(rows) {
+          testRows = rows;
+          syncAddressBar();
+        },
+      }),
+    )
+    .catch(() => {
+      testBox = undefined;
+      body.textContent = 'The test box did not load. Reload the page to try again.';
+      return undefined;
+    });
+  return testBox;
+}
+
 function render(): void {
   const input = currentInput();
-  history.replaceState(null, '', `${location.pathname}${location.search}${locationHash(input)}`);
+  syncAddressBar();
+  void testBox?.then((box) => box?.setRegex(input));
   if (input.source === '') {
     currentSvg = '';
     diagram.innerHTML = '';
@@ -77,10 +138,14 @@ function renderExamples(): void {
 }
 
 function load(): void {
-  const { source, flags } = decodeHash(location.hash);
-  sourceInput.value = source;
-  flagsInput.value = flags;
+  const { input, tests } = decodeLink(location.hash);
+  sourceInput.value = input.source;
+  flagsInput.value = input.flags;
+  testRows = tests;
   render();
+  if (tests.length > 0) testsDetails.open = true;
+  if (testBox) void testBox.then((box) => box?.setRows(testRows));
+  else if (testsDetails.open) void openTestBox();
 }
 
 function download(name: string, blob: Blob): void {
@@ -95,13 +160,22 @@ flagsInput.addEventListener('input', render);
 app.querySelector('#form')!.addEventListener('submit', (event) => event.preventDefault());
 window.addEventListener('hashchange', load);
 
-app.querySelector('#copy-link')!.addEventListener('click', async (event) => {
-  const button = event.currentTarget as HTMLButtonElement;
-  await navigator.clipboard.writeText(shareLink(`${location.origin}${location.pathname}`, currentInput()));
-  const label = button.querySelector('span')!;
-  label.textContent = 'Copied';
-  setTimeout(() => (label.textContent = 'Copy link'), 1500);
+testsDetails.addEventListener('toggle', () => {
+  if (testsDetails.open) void openTestBox();
 });
+
+async function copyLink(event: Event, tests: string[], restoreLabel: () => void): Promise<void> {
+  const button = event.currentTarget as HTMLButtonElement;
+  await navigator.clipboard.writeText(shareLink(`${location.origin}${location.pathname}`, currentInput(), tests));
+  button.querySelector('span')!.textContent = 'Copied';
+  setTimeout(restoreLabel, 1500);
+}
+
+const copyLinkLabel = app.querySelector('#copy-link span')!;
+app
+  .querySelector('#copy-link')!
+  .addEventListener('click', (event) => copyLink(event, [], () => (copyLinkLabel.textContent = 'Copy link')));
+copyWithStrings.addEventListener('click', (event) => copyLink(event, filledRows(), syncAddressBar));
 
 app.querySelector('#download-svg')!.addEventListener('click', () => {
   if (currentSvg) download('regex.svg', new Blob([currentSvg], { type: 'image/svg+xml' }));

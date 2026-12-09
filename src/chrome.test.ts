@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { renderDownloadIcon, renderFooter, renderHeader, renderSourceButton } from './chrome.ts';
+import {
+  renderAddIcon,
+  renderDownloadIcon,
+  renderFooter,
+  renderHeader,
+  renderRemoveIcon,
+  renderSourceButton,
+} from './chrome.ts';
 
 const BASE = '/rubexper/';
 const CURRENT = 'aria-current="page"';
@@ -68,6 +75,18 @@ describe('renderDownloadIcon', () => {
   it('is a decorative pixel svg with a drawn path', () => {
     const html = renderDownloadIcon();
     expect(html).toContain('<svg');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toMatch(/<path d="M\d/);
+  });
+});
+
+describe.each([
+  ['renderRemoveIcon', renderRemoveIcon],
+  ['renderAddIcon', renderAddIcon],
+])('%s', (_name, render) => {
+  it('is a decorative 5 by 5 pixel svg with a drawn path', () => {
+    const html = render();
+    expect(html).toContain('viewBox="0 0 5 5"');
     expect(html).toContain('aria-hidden="true"');
     expect(html).toMatch(/<path d="M\d/);
   });

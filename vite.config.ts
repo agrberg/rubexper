@@ -33,5 +33,6 @@ export default defineConfig({
       },
     },
   },
+  worker: { format: 'es' },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });

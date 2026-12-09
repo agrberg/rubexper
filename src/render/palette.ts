@@ -3,7 +3,14 @@
 export const PALETTE = {
   night: { page: '#0f172a', panel: '#1d293d', void: '#020618' },
   cyan: { deep: '#007595', dim: '#0092b8', base: '#00b8db', bright: '#00d3f3', light: '#53eafd', pale: '#a2f4fd' },
-  magenta: { dark: '#4a1030', base: '#f6339a', bright: '#fb64b6', pale: '#fda5d5', selection: '#7a1850' },
+  magenta: {
+    dark: '#4a1030',
+    deep: '#c6005c',
+    base: '#f6339a',
+    bright: '#fb64b6',
+    pale: '#fda5d5',
+    selection: '#7a1850',
+  },
   violet: { base: '#a684ff', pale: '#ddd6ff' },
   green: { base: '#00d492', pale: '#96f7d2' },
   yellow: { base: '#fdc700', bright: '#ffdf20' },

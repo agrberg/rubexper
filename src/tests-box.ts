@@ -1,0 +1,190 @@
+import { renderAddIcon, renderRemoveIcon } from './chrome.ts';
+import type { RowResult } from './match.ts';
+import { Runner, TIME_LIMIT_MS, type Outcome } from './runner.ts';
+import type { RegexInput } from './url.ts';
+
+export interface TestBox {
+  setRegex(input: RegexInput): void;
+  setRows(rows: string[]): void;
+}
+
+interface Options {
+  input: RegexInput;
+  rows: string[];
+  onChange(rows: string[]): void;
+}
+
+interface Row {
+  item: HTMLLIElement;
+  textarea: HTMLTextAreaElement;
+  mirror: HTMLDivElement;
+  status: HTMLSpanElement;
+  detail: HTMLDivElement;
+  shown?: { text: string; outcome: Outcome };
+}
+
+export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onChange }: Options): TestBox {
+  root.innerHTML = `
+    <div class="test-error" role="alert" hidden></div>
+    <ol class="test-rows"></ol>
+    <button type="button" class="add-row secondary" aria-label="Add test string">${renderAddIcon()}<span>test</span></button>`;
+  const errorBox = root.querySelector<HTMLDivElement>('.test-error')!;
+  const list = root.querySelector<HTMLOListElement>('.test-rows')!;
+  const runner = new Runner();
+  let regex = input;
+  let texts: string[] = [];
+  let view: Row[] = [];
+  let generation = 0;
+
+  function showError(message: string | null): void {
+    errorBox.hidden = message === null;
+    errorBox.textContent = message;
+  }
+
+  function paintMirror(row: Row, text: string, match: RowResult | undefined): void {
+    const [start, end] = match?.matched ? [match.start, match.end] : [0, 0];
+    const parts: (string | HTMLElement)[] = [];
+    if (match?.matched) {
+      const mark = document.createElement('mark');
+      mark.textContent = text.slice(start, end);
+      mark.classList.toggle('empty', start === end);
+      parts.push(text.slice(0, start), mark, text.slice(end));
+    } else {
+      parts.push(text);
+    }
+    // A zero-width space keeps a trailing newline from collapsing, so the mirror stays as tall as the textarea.
+    row.mirror.replaceChildren(...parts, '​');
+  }
+
+  function paintDetail(row: Row, outcome: Outcome): void {
+    row.detail.replaceChildren();
+    if ('timedOut' in outcome) {
+      row.detail.textContent = `stopped after ${TIME_LIMIT_MS / 1000} s`;
+    } else if ('matched' in outcome && outcome.matched) {
+      const groups = document.createElement('ul');
+      groups.className = 'groups';
+      for (const { label, value } of outcome.groups) {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        name.className = 'group-label';
+        name.textContent = label;
+        const content = document.createElement('code');
+        content.textContent = value === null ? 'nil' : JSON.stringify(value);
+        item.append(name, ' ', content);
+        groups.append(item);
+      }
+      row.detail.append(groups);
+    }
+  }
+
+  function paint(index: number): void {
+    const row = view[index]!;
+    const text = texts[index]!;
+    const shown = row.shown?.text === text ? row.shown.outcome : undefined;
+    paintMirror(row, text, shown && 'matched' in shown ? shown : undefined);
+    row.status.className = 'status';
+    row.status.textContent = '';
+    row.detail.replaceChildren();
+    if (!shown || text === '') return;
+    paintDetail(row, shown);
+    if ('timedOut' in shown) {
+      row.status.textContent = '⏱';
+    } else if ('matched' in shown) {
+      row.status.textContent = shown.matched ? '✓' : '✗';
+      row.status.classList.add(shown.matched ? 'ok' : 'miss');
+    }
+  }
+
+  function buildRow(index: number): Row {
+    const item = document.createElement('li');
+    item.innerHTML = `
+      <span class="status" aria-hidden="true"></span>
+      <div class="row-text">
+        <div class="mirror" aria-hidden="true"></div>
+        <textarea autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Test string"></textarea>
+      </div>
+      <button type="button" class="remove-row secondary" aria-label="Remove string">${renderRemoveIcon()}</button>
+      <div class="row-detail" aria-live="polite"></div>`;
+    const row: Row = {
+      item,
+      textarea: item.querySelector('textarea')!,
+      mirror: item.querySelector('.mirror')!,
+      status: item.querySelector('.status')!,
+      detail: item.querySelector('.row-detail')!,
+    };
+    row.textarea.value = texts[index]!;
+    row.textarea.addEventListener('input', () => {
+      texts[view.indexOf(row)] = row.textarea.value;
+      paint(view.indexOf(row));
+      onChange([...texts]);
+      void runAll();
+    });
+    item.querySelector('.remove-row')!.addEventListener('click', () => {
+      texts.splice(view.indexOf(row), 1);
+      if (texts.length === 0) texts = [''];
+      rebuild();
+      onChange([...texts]);
+      void runAll();
+    });
+    return row;
+  }
+
+  function rebuild(): void {
+    view = texts.map((_, index) => buildRow(index));
+    list.replaceChildren(...view.map((row) => row.item));
+    view.forEach((_, index) => paint(index));
+  }
+
+  async function runAll(): Promise<void> {
+    const mine = ++generation;
+    runner.cancel();
+    if (regex.source === '') {
+      showError(null);
+      view.forEach((row, index) => {
+        row.shown = undefined;
+        paint(index);
+      });
+      return;
+    }
+    for (const [index, text] of texts.entries()) {
+      const outcome = await runner.run(regex.source, regex.flags, text);
+      if (mine !== generation || 'cancelled' in outcome) return;
+      if ('error' in outcome) {
+        showError(outcome.error);
+        view.forEach((row, i) => {
+          row.shown = undefined;
+          paint(i);
+        });
+        return;
+      }
+      showError(null);
+      view[index]!.shown = { text, outcome };
+      paint(index);
+    }
+  }
+
+  root.querySelector('.add-row')!.addEventListener('click', () => {
+    texts.push('');
+    const row = buildRow(texts.length - 1);
+    view.push(row);
+    list.append(row.item);
+    paint(texts.length - 1);
+    row.textarea.focus();
+  });
+
+  texts = initialRows.length > 0 ? [...initialRows] : [''];
+  rebuild();
+  void runAll();
+
+  return {
+    setRegex(next) {
+      regex = next;
+      void runAll();
+    },
+    setRows(next) {
+      texts = next.length > 0 ? [...next] : [''];
+      rebuild();
+      void runAll();
+    },
+  };
+}

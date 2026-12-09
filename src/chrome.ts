@@ -51,6 +51,32 @@ const DOWNLOAD_ICON = [
   '#######',
 ];
 
+// prettier-ignore
+const REMOVE_ICON = [
+  '#...#',
+  '.#.#.',
+  '..#..',
+  '.#.#.',
+  '#...#',
+];
+
+export function renderRemoveIcon(): string {
+  return `<svg viewBox="0 0 5 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(REMOVE_ICON)}"/></svg>`;
+}
+
+// prettier-ignore
+const ADD_ICON = [
+  '..#..',
+  '..#..',
+  '#####',
+  '..#..',
+  '..#..',
+];
+
+export function renderAddIcon(): string {
+  return `<svg viewBox="0 0 5 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(ADD_ICON)}"/></svg>`;
+}
+
 export function renderDownloadIcon(): string {
   return `<svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(DOWNLOAD_ICON)}"/></svg>`;
 }
