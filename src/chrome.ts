@@ -64,7 +64,8 @@ export function renderFooter(): string {
   <footer>
     <p>
       Inspired by Jeff Avallone's <a href="https://regexper.com/">regexper.com</a>. Released under the
-      <a href="${SOURCE_URL}/blob/main/LICENSE">MIT license</a>.
+      <a href="${SOURCE_URL}/blob/main/LICENSE">MIT license</a>. Test strings use Ruby's Onigmo, see
+      <a href="third-party-notices.txt">3rd-party notices</a>.
     </p>
   </footer>`;
 }

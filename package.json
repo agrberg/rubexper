@@ -21,5 +21,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.1.1",
     "vitest": "^4.1.9"
+  },
+  "dependencies": {
+    "ruby-onigmo-wasm": "0.1.0"
   }
 }

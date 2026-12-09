@@ -85,6 +85,10 @@ describe('renderFooter', () => {
     expect(renderFooter()).not.toContain('gitlab.com');
   });
 
+  it('links the third-party notices that the engine binary needs', () => {
+    expect(renderFooter()).toContain('href="third-party-notices.txt"');
+  });
+
   it('says inspired by, not derived from', () => {
     expect(renderFooter()).not.toContain('derived');
   });
