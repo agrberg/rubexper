@@ -18,11 +18,12 @@ npm run lint                         # oxlint
 npm run format                       # prettier --write
 npm run format:check
 npm run build                        # tsc -b, then vite build
+npm run e2e                          # Playwright smoke test of the built site in Chromium
 bundle exec rspec                    # conformance spec (needs Ruby and node)
 bundle exec rspec -e "a|b|c"         # one conformance example by name
 ```
 
-Before you finish a change, run `format:check`, `lint`, `test`, and `build`. CI runs the same four commands, plus `bundle exec rspec`.
+Before you finish a change, run `format:check`, `lint`, `test`, and `build`. CI runs the same four commands, plus `e2e` and `bundle exec rspec`.
 
 ## Rules that need more than one file to see
 
