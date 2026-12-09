@@ -51,6 +51,32 @@ const DOWNLOAD_ICON = [
   '#######',
 ];
 
+// prettier-ignore
+const REMOVE_ICON = [
+  '#...#',
+  '.#.#.',
+  '..#..',
+  '.#.#.',
+  '#...#',
+];
+
+export function renderRemoveIcon(): string {
+  return `<svg viewBox="0 0 5 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(REMOVE_ICON)}"/></svg>`;
+}
+
+// prettier-ignore
+const ADD_ICON = [
+  '..#..',
+  '..#..',
+  '#####',
+  '..#..',
+  '..#..',
+];
+
+export function renderAddIcon(): string {
+  return `<svg viewBox="0 0 5 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(ADD_ICON)}"/></svg>`;
+}
+
 export function renderDownloadIcon(): string {
   return `<svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(DOWNLOAD_ICON)}"/></svg>`;
 }
@@ -64,7 +90,8 @@ export function renderFooter(): string {
   <footer>
     <p>
       Inspired by Jeff Avallone's <a href="https://regexper.com/">regexper.com</a>. Released under the
-      <a href="${SOURCE_URL}/blob/main/LICENSE">MIT license</a>.
+      <a href="${SOURCE_URL}/blob/main/LICENSE">MIT license</a>. Test strings use Ruby's Onigmo, see
+      <a href="third-party-notices.txt">3rd-party notices</a>.
     </p>
   </footer>`;
 }

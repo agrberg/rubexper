@@ -14,6 +14,14 @@ Click **Copy link** to copy the page URL `https://…#…`. Put `# ` in front of
 
 Example: <https://agrberg.github.io/rubexper/#%2F(%3F%3Ea%2B%2B)%5Ch%7B2%7D%2Fx>
 
+## Test strings
+
+Open **Test strings** under the diagram to run the regex against strings. Each row is one Ruby string, as in `str.match(regex)`. A row shows ✓ or ✗, the first match highlighted, and the capture groups (`nil` for a group that did not take part). The engine is Ruby's own Onigmo, compiled to WebAssembly, so the results follow Ruby 4.0.10. The engine loads only when the box opens. A row that takes more than 1 second stops. The box does not support the `n` flag.
+
+A link can carry the strings. Each non-empty row adds `&t=<encodeURIComponent(row)>` after the regex, in row order. The parts stay after the `#`, so the host never receives them. **Copy link** copies the regex only. **Copy w/ N tests** copies the regex and the strings. The address bar holds the strings as you type, so a copy from the address bar carries them too.
+
+Example: <https://agrberg.github.io/rubexper/#%2F%5E%5Cd%7B4%7D-%5Cd%7B2%7D-%5Cd%7B2%7D%24%2F&t=2024-1-5&t=2024-13-01>
+
 ## Develop
 
 Requirements: Node 24 (see `.tool-versions`). Ruby and Bundler are only necessary for the conformance spec.

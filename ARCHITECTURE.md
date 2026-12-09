@@ -52,9 +52,23 @@ Layout constants (`CHAR_W`, `ROW_H`, and others) are fixed numbers. Text width i
 
 `examples.ts` lists the example patterns under the diagram. `example-html.ts` renders each one as a `<details>` block with a "Show diagram" link to its own hash, so the `hashchange` listener loads it. `examples.test.ts` parses every example, so a broken example fails CI. The Ruby conformance corpus also holds each example.
 
+The hash can also hold test strings: `#<literal>&t=<row>&t=<row>`. `decodeLink` reads the `&t=` parts only when the text before the first raw `&` is a valid `/…/flags` literal and at least one part follows, each with the key `t`, so a hand-typed pattern such as `#a&b`, `#/foo/i&bar`, or `#/foo/&` stays one pattern. `encodeURIComponent` escapes every `&` in a link that rubexper writes.
+
 `docs.html` is a second Vite entry, built from `docs.ts`. It cannot be a route of the main page because the main page uses the whole hash for the pattern. `chrome.ts` returns the header and footer strings for both pages. `docs-content.ts` lists the documented constructs, and `docs-content.test.ts` parses each one, so a construct that the parser rejects fails CI.
 
 SVG download uses a Blob. PNG download draws the SVG on a canvas at 2x scale.
+
+## Test box
+
+The test box runs the regex with Ruby's own engine. The engine is the [ruby-onigmo-wasm](https://www.npmjs.com/package/ruby-onigmo-wasm) package, pinned to an exact version. The package ships the license notices that its binary needs. `vite.config.ts` serves that file as `third-party-notices.txt`, in dev and in the build, and the footer links to it.
+
+- `main.ts` builds the closed `<details id="tests">` and loads `tests-box.ts` with `import()` on the first open, or at page load when the hash has `&t=` parts. A regex-only page load never fetches the box, the Worker, or the `.wasm`.
+- `tests-box.ts` owns the rows: the textarea with a highlight layer behind it, the ✓ or ✗, and the group list. It sends rows one at a time.
+- `runner.ts` owns one module Worker and the 1 second limit. A search cannot stop part way, so on a timeout it ends the Worker, marks the row, and starts a new Worker for the next row.
+- `engine.worker.ts` loads the engine, compiles once per pattern, and answers each row with `match.ts`.
+- `match.ts` has no DOM or Worker code. It turns a compiled regex and a string into offsets and group values, and it refuses the `n` flag. `match.test.ts` runs it against the real engine in Node.
+
+The box runs whenever the engine accepts the pattern, even when the parser refuses it. The "never draw a wrong diagram" rule applies to the diagram only.
 
 ## Conformance spec
 

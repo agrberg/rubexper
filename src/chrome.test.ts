@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { renderDownloadIcon, renderFooter, renderHeader, renderSourceButton } from './chrome.ts';
+import {
+  renderAddIcon,
+  renderDownloadIcon,
+  renderFooter,
+  renderHeader,
+  renderRemoveIcon,
+  renderSourceButton,
+} from './chrome.ts';
 
 const BASE = '/rubexper/';
 const CURRENT = 'aria-current="page"';
@@ -73,6 +80,18 @@ describe('renderDownloadIcon', () => {
   });
 });
 
+describe.each([
+  ['renderRemoveIcon', renderRemoveIcon],
+  ['renderAddIcon', renderAddIcon],
+])('%s', (_name, render) => {
+  it('is a decorative 5 by 5 pixel svg with a drawn path', () => {
+    const html = render();
+    expect(html).toContain('viewBox="0 0 5 5"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toMatch(/<path d="M\d/);
+  });
+});
+
 describe('renderFooter', () => {
   it("credits Jeff Avallone's regexper.com and names the license", () => {
     const html = renderFooter();
@@ -83,6 +102,10 @@ describe('renderFooter', () => {
 
   it('leaves the GitLab link to regexper.com itself', () => {
     expect(renderFooter()).not.toContain('gitlab.com');
+  });
+
+  it('links the third-party notices that the engine binary needs', () => {
+    expect(renderFooter()).toContain('href="third-party-notices.txt"');
   });
 
   it('says inspired by, not derived from', () => {

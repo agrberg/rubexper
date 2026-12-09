@@ -166,10 +166,159 @@ input:focus {
 #diagram:empty {
   display: none;
 }
+#tests {
+  margin-top: 20px;
+}
+#tests > summary {
+  font-size: 1.25rem;
+}
+.test-error {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--magenta-dark);
+  color: var(--magenta-pale);
+  border: 1px solid var(--magenta-base);
+}
+.test-rows {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.test-rows li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: start;
+}
+.status {
+  padding-top: 8px;
+  font-size: 1.1rem;
+  text-align: center;
+}
+.status.ok {
+  color: var(--cyan-bright);
+}
+.status.miss {
+  color: var(--magenta-base);
+}
+.row-text {
+  position: relative;
+  border: 1px solid var(--cyan-deep);
+  border-radius: 8px;
+}
+.row-text:focus-within {
+  outline: 2px solid var(--cyan-base);
+  border-color: var(--cyan-base);
+}
+.mirror,
+.row-text textarea {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  font:
+    1rem/1.4 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+.mirror {
+  min-height: 1.4em;
+  color: var(--cyan-base);
+  pointer-events: none;
+}
+.row-text textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--cyan-base);
+  resize: none;
+  overflow: hidden;
+  outline: none;
+}
+.mirror mark {
+  border-radius: 2px;
+  background: var(--magenta-dark);
+  color: var(--magenta-pale);
+}
+.mirror mark.empty {
+  display: inline-block;
+  width: 0;
+  border-left: 2px solid var(--magenta-base);
+}
+.row-detail {
+  grid-column: 2;
+  color: var(--cyan-pale);
+}
+.row-detail:empty {
+  display: none;
+}
+.groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.group-label {
+  color: var(--magenta-base);
+  font-family: ui-monospace, Menlo, monospace;
+}
+.row-detail .groups code {
+  display: inline;
+  padding: 2px 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The size of a one-line row: 1.4rem of text, 8px of padding on each side, and the 1px border. */
+.remove-row {
+  width: calc(1.4rem + 18px);
+  height: calc(1.4rem + 18px);
+  min-height: 0;
+  padding: 0;
+}
+.secondary {
+  background: var(--magenta-base);
+  box-shadow: 0 4px 6px -1px var(--cyan-base);
+}
+.secondary:hover {
+  background: var(--magenta-bright);
+  box-shadow: 0 4px 6px -1px var(--cyan-base);
+}
+.secondary:active {
+  background: var(--magenta-deep);
+  box-shadow: none;
+}
+.remove-row svg,
+.add-row svg {
+  width: 15px;
+}
+/* The status column and the grid gap put the rows' input boxes this far in. */
+.add-row {
+  margin: 12px 0 0 calc(1.5rem + 10px);
+}
 .actions {
   margin-top: 20px;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+}
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+/* A basis of 0 splits the free space equally, and a button that does not fit moves to its own line. */
+.button-group button {
+  flex: 1 1 0;
 }
 button {
   display: inline-flex;
@@ -186,6 +335,9 @@ button {
   color: var(--night-void);
   box-shadow: 0 4px 6px -1px var(--magenta-base);
   cursor: pointer;
+}
+button[hidden] {
+  display: none;
 }
 button svg {
   width: 14px;
@@ -308,11 +460,12 @@ details p {
   header p {
     font-size: 1rem;
   }
-  .actions {
+  .actions,
+  .button-group {
     gap: 8px;
   }
-  .actions button {
-    flex: 1 1 auto;
+  .button-group {
+    flex: 1 1 100%;
   }
   .source-button {
     width: 44px;
