@@ -1,5 +1,6 @@
 import type { Seq } from '../parser/ast.ts';
 import { layoutRoot } from './layout.ts';
+import { layoutVertical } from './layout-vertical.ts';
 import { CAPTURE_COLORS, COLORS } from './palette.ts';
 
 const MARGIN = 12;
@@ -46,7 +47,34 @@ ${CAPTURE_COLORS.map(
   .frame.negated { stroke: ${C.noneOf.stroke}; fill: ${C.noneOf.fill}; }
 `;
 
-export function renderSvg(root: Seq, flags = ''): string {
+function renderVerticalSvg(root: Seq, flags: string): string {
+  const box = layoutVertical(root);
+  const names = FLAG_NAMES.filter(([flag]) => flags.includes(flag)).map(([, name]) => name);
+  const legend = names.length ? `Flags: ${names.join(', ')}` : '';
+  const legendH = legend ? LEGEND_H : 0;
+  const width = Math.max(box.w + 2 * MARGIN, 2 * MARGIN + legend.length * LEGEND_CHAR_W);
+  const boxX = (width - box.w) / 2;
+  const x = boxX + box.cx;
+  const startY = legendH + MARGIN + END_RADIUS;
+  const boxY = startY + END_RADIUS + END_RAIL;
+  const endY = boxY + box.h + END_RAIL + END_RADIUS;
+  const height = endY + END_RADIUS + MARGIN;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
+    `<style>${STYLE}</style>` +
+    `<rect class="bg" width="${width}" height="${height}"/>` +
+    (legend ? `<text class="caption legend" x="${MARGIN}" y="${MARGIN + 6}">${legend}</text>` : '') +
+    `<circle class="terminal" cx="${x}" cy="${startY}" r="${END_RADIUS}"/>` +
+    `<path class="rail" d="M${x} ${startY}V${boxY}"/>` +
+    `<g transform="translate(${boxX} ${boxY})">${box.svg}</g>` +
+    `<path class="rail" d="M${x} ${boxY + box.h}V${endY}"/>` +
+    `<circle class="terminal" cx="${x}" cy="${endY}" r="${END_RADIUS}"/>` +
+    `</svg>`
+  );
+}
+
+export function renderSvg(root: Seq, flags = '', vertical = false): string {
+  if (vertical) return renderVerticalSvg(root, flags);
   const box = layoutRoot(root);
   const startX = MARGIN + END_RADIUS;
   const boxX = startX + END_RADIUS + END_RAIL;

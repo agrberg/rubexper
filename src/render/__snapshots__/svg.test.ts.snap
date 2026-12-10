@@ -599,3 +599,603 @@ exports[`renderSvg > draws abc 1`] = `
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
 </style><rect class="bg" width="136" height="48"/><circle class="terminal" cx="18" cy="24" r="6"/><path class="rail" d="M18 24H40"/><g transform="translate(40 12)"><g transform="translate(0 0)"><rect class="node literal" width="56" height="24" rx="5"/><text class="label literal" x="28" y="16">“abc”</text></g></g><path class="rail" d="M96 24H118"/><circle class="terminal" cx="118" cy="24" r="6"/></svg>"
 `;
+
+exports[`renderSvg top to bottom > draws (?<=\\$)\\d+(?:\\.\\d\\d)? 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172.8 364" width="172.8" height="364"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="172.8" height="364"/><circle class="terminal" cx="86.4" cy="18" r="6"/><path class="rail" d="M86.4 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><rect class="frame assertion" y="14" width="148.8" height="44" rx="6"/><path class="rail" d="M74.4 0V24"/><g transform="translate(53.60000000000001 24)"><g transform="translate(0 0)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“$”</text></g></g><path class="rail" d="M74.4 48V58"/><text class="caption start assertion" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">positive lookbehind</text></g><path class="rail" d="M74.4 58V72"/><g transform="translate(21.400000000000006 72)"><path class="rail" d="M53 0V10"/><g transform="translate(25 10)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M53 34V58"/><path class="rail loop" d="M53 10q0 -10 10 -10h18q10 0 10 10v24q0 10 -10 10h-18q-10 0 -10 -10"/><path class="rail arrow" d="M68 44l-5 -5m5 5l-5 5"/><text class="caption" x="58" y="55" stroke="#0f172a" stroke-width="5" paint-order="stroke">1 or more times</text></g><path class="rail" d="M74.4 130V144"/><g transform="translate(36.400000000000006 144)"><path class="rail" d="M38 0V20"/><g transform="translate(10 20)"><g transform="translate(7.199999999999999 0)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“.”</text></g><path class="rail" d="M28 24V38"/><g transform="translate(0 38)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M28 62V76"/><g transform="translate(0 76)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g></g><path class="rail" d="M38 120V140"/><path class="rail" d="M38 0q0 10 -10 10h-18q-10 0 -10 10V120q0 10 10 10h18q10 0 10 10"/></g></g><path class="rail" d="M86.4 324V346"/><circle class="terminal" cx="86.4" cy="346" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws (?<year>\\d{4})-(?<month>\\d{2}) 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 151.2 316" width="151.2" height="316"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="151.2" height="316"/><circle class="terminal" cx="70.6" cy="18" r="6"/><path class="rail" d="M70.6 18V40"/><g transform="translate(12 40)"><g transform="translate(3.6000000000000014 0)"><rect class="frame capture-0" y="14" width="120" height="78" rx="6"/><path class="rail" d="M55 0V24"/><g transform="translate(27 24)"><g transform="translate(0 0)"><path class="rail" d="M28 0V10"/><g transform="translate(0 10)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M28 34V58"/><path class="rail loop" d="M28 10q0 -10 10 -10h18q10 0 10 10v24q0 10 -10 10h-18q-10 0 -10 -10"/><path class="rail arrow" d="M43 44l-5 -5m5 5l-5 5"/><text class="caption" x="33" y="55" stroke="#0f172a" stroke-width="5" paint-order="stroke">4 times</text></g></g><path class="rail" d="M55 82V92"/><text class="caption start capture-0" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">group “year” #1</text></g><path class="rail" d="M58.6 92V106"/><g transform="translate(37.8 106)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“-”</text></g><path class="rail" d="M58.6 130V144"/><g transform="translate(0 144)"><rect class="frame capture-1" y="14" width="127.2" height="78" rx="6"/><path class="rail" d="M58.6 0V24"/><g transform="translate(30.6 24)"><g transform="translate(0 0)"><path class="rail" d="M28 0V10"/><g transform="translate(0 10)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M28 34V58"/><path class="rail loop" d="M28 10q0 -10 10 -10h18q10 0 10 10v24q0 10 -10 10h-18q-10 0 -10 -10"/><path class="rail arrow" d="M43 44l-5 -5m5 5l-5 5"/><text class="caption" x="33" y="55" stroke="#0f172a" stroke-width="5" paint-order="stroke">2 times</text></g></g><path class="rail" d="M58.6 82V92"/><text class="caption start capture-1" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">group “month” #2</text></g></g><path class="rail" d="M70.6 276V298"/><circle class="terminal" cx="70.6" cy="298" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws (?>a++) 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246.4 172" width="246.4" height="172"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="246.4" height="172"/><circle class="terminal" cx="118.2" cy="18" r="6"/><path class="rail" d="M118.2 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><rect class="frame assertion" y="14" width="222.4" height="78" rx="6"/><path class="rail" d="M106.2 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><path class="rail" d="M96.2 0V10"/><g transform="translate(75.4 10)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g><path class="rail" d="M96.2 34V58"/><path class="rail loop" d="M96.2 10q0 -10 10 -10h10.8q10 0 10 10v24q0 10 -10 10h-10.8q-10 0 -10 -10"/><path class="rail arrow" d="M111.2 44l-5 -5m5 5l-5 5"/><text class="caption" x="101.2" y="55" stroke="#0f172a" stroke-width="5" paint-order="stroke">1 or more times, possessive</text></g></g><path class="rail" d="M106.2 82V92"/><text class="caption start assertion" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">atomic group</text></g></g><path class="rail" d="M118.2 132V154"/><circle class="terminal" cx="118.2" cy="154" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws (?~ab)\\K\\G 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 231.20000000000002 214" width="231.20000000000002" height="214"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="231.20000000000002" height="214"/><circle class="terminal" cx="115.60000000000001" cy="18" r="6"/><path class="rail" d="M115.60000000000001 18V40"/><g transform="translate(12 40)"><g transform="translate(22 0)"><rect class="frame" y="14" width="163.20000000000002" height="44" rx="6"/><path class="rail" d="M81.60000000000001 0V24"/><g transform="translate(57.20000000000001 24)"><g transform="translate(0 0)"><rect class="node literal" width="48.8" height="24" rx="5"/><text class="label literal" x="24.4" y="16">“ab”</text></g></g><path class="rail" d="M81.60000000000001 48V58"/><text class="caption start" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">absence: anything but</text></g><path class="rail" d="M103.60000000000001 58V72"/><g transform="translate(10.800000000000011 72)"><rect class="node anchor" width="185.6" height="24" rx="5"/><text class="label anchor" x="92.8" y="16">keep: reset match start</text></g><path class="rail" d="M103.60000000000001 96V110"/><g transform="translate(0 110)"><rect class="node anchor" width="207.20000000000002" height="24" rx="5"/><text class="label anchor" x="103.60000000000001" y="16">where the last match ended</text></g></g><path class="rail" d="M115.60000000000001 174V196"/><circle class="terminal" cx="115.60000000000001" cy="196" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws (a)(?(1)b|c) 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 165.6 306" width="165.6" height="306"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="165.6" height="306"/><circle class="terminal" cx="82.8" cy="18" r="6"/><path class="rail" d="M82.8 18V40"/><g transform="translate(12 40)"><g transform="translate(36 0)"><rect class="frame capture-0" y="14" width="69.6" height="44" rx="6"/><path class="rail" d="M34.8 0V24"/><g transform="translate(13.999999999999996 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g></g><path class="rail" d="M34.8 48V58"/><text class="caption start capture-0" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">group #1</text></g><path class="rail" d="M70.8 58V72"/><g transform="translate(0 72)"><rect class="frame" y="14" width="141.6" height="140" rx="6"/><path class="rail" d="M70.8 0V24"/><g transform="translate(40 24)"><g transform="translate(0 0)"><rect class="frame" y="14" width="61.6" height="44" rx="6"/><path class="rail" d="M30.8 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M30.8 48V58"/><text class="caption start" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">then</text></g><g transform="translate(0 62)"><rect class="frame" y="14" width="61.6" height="44" rx="6"/><path class="rail" d="M30.8 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“c”</text></g></g><path class="rail" d="M30.8 48V58"/><text class="caption start" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">else</text></g></g><path class="rail" d="M70.8 144V154"/><text class="caption start" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">if group 1 matched</text></g></g><path class="rail" d="M82.8 266V288"/><circle class="terminal" cx="82.8" cy="288" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws (a|b)c 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.2 216" width="135.2" height="216"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="135.2" height="216"/><circle class="terminal" cx="42.8" cy="18" r="6"/><path class="rail" d="M42.8 18V40"/><g transform="translate(11.999999999999993 40)"><g transform="translate(0 0)"><rect class="frame capture-0" y="14" width="111.2" height="84" rx="6"/><path class="rail" d="M30.8 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><path class="rail" d="M20.8 0V20"/><g transform="translate(0 20)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g></g><path class="rail" d="M20.8 44V64"/><path class="rail" d="M20.8 0q0 10 10 10h29.60000000000001q10 0 10 10V20"/><g transform="translate(49.6 20)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M70.4 44q0 10 -10 10h-29.60000000000001q-10 0 -10 10V64"/></g></g><path class="rail" d="M30.8 88V98"/><text class="caption start capture-0" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">group #1</text></g><path class="rail" d="M30.8 98V112"/><g transform="translate(10 112)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“c”</text></g></g><path class="rail" d="M42.8 176V198"/><circle class="terminal" cx="42.8" cy="198" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws [[:alpha:]\\p{Han}] 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150.4 166" width="150.4" height="166"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="150.4" height="166"/><circle class="terminal" cx="75.2" cy="18" r="6"/><path class="rail" d="M75.2 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><rect class="frame charset" y="14" width="126.4" height="72" rx="6"/><path class="rail" d="M63.2 0V24"/><g transform="translate(10 24)"><g transform="translate(25.200000000000003 0)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">alpha</text></g><g transform="translate(0 28)"><rect class="node class" width="106.4" height="24" rx="5"/><text class="label class" x="53.2" y="16">property Han</text></g></g><path class="rail" d="M63.2 76V86"/><text class="caption start charset" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">One of:</text></g></g><path class="rail" d="M75.2 126V148"/><circle class="terminal" cx="75.2" cy="148" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws [^a-c&&[^b]] 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 268" width="156" height="268"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="156" height="268"/><circle class="terminal" cx="78" cy="18" r="6"/><path class="rail" d="M78 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><rect class="frame charset negated" y="14" width="132" height="174" rx="6"/><path class="rail" d="M66 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="frame charset" y="14" width="112" height="44" rx="6"/><path class="rail" d="M56 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “c”</text></g></g><path class="rail" d="M56 48V58"/><text class="caption start charset" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">One of:</text></g><g transform="translate(11.200000000000003 62)"><rect class="frame charset" y="14" width="89.6" height="78" rx="6"/><path class="rail" d="M44.8 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="frame charset negated" y="14" width="69.6" height="44" rx="6"/><path class="rail" d="M34.8 0V24"/><g transform="translate(13.999999999999996 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M34.8 48V58"/><text class="caption start charset negated" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">None of:</text></g></g><path class="rail" d="M44.8 82V92"/><text class="caption start charset" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">One of:</text></g></g><path class="rail" d="M66 178V188"/><text class="caption start charset negated" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">Not in all of:</text></g></g><path class="rail" d="M78 228V250"/><circle class="terminal" cx="78" cy="250" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws \\A[\\w+\\-.]+@[a-z\\d\\-]+(\\.[a-z\\d\\-]+)*\\.[a-z]+\\z 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 964" width="186" height="964"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="186" height="964"/><circle class="terminal" cx="88" cy="18" r="6"/><path class="rail" d="M88 18V40"/><g transform="translate(12 40)"><g transform="translate(12 0)"><rect class="node anchor" width="128" height="24" rx="5"/><text class="label anchor" x="64" y="16">start of string</text></g><path class="rail" d="M76 24V38"/><g transform="translate(5.599999999999994 38)"><path class="rail" d="M70.4 0V10"/><g transform="translate(0 10)"><rect class="frame charset" y="14" width="140.8" height="128" rx="6"/><path class="rail" d="M70.4 0V24"/><g transform="translate(10.000000000000007 24)"><g transform="translate(0 0)"><rect class="node class" width="120.8" height="24" rx="5"/><text class="label class" x="60.4" y="16">word character</text></g><g transform="translate(39.599999999999994 28)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“+”</text></g><g transform="translate(39.599999999999994 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g><g transform="translate(39.599999999999994 84)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“.”</text></g></g><path class="rail" d="M70.4 132V142"/><text class="caption start charset" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">One of:</text></g><path class="rail" d="M70.4 152V176"/><path class="rail loop" d="M70.4 10q0 -10 10 -10h60.400000000000006q10 0 10 10v142q0 10 -10 10h-60.400000000000006q-10 0 -10 -10"/><path class="rail arrow" d="M85.4 162l-5 -5m5 5l-5 5"/><text class="caption" x="75.4" y="173" stroke="#0f172a" stroke-width="5" paint-order="stroke">1 or more times</text></g><path class="rail" d="M76 214V228"/><g transform="translate(55.2 228)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“@”</text></g><path class="rail" d="M76 252V266"/><g transform="translate(20 266)"><path class="rail" d="M56 0V10"/><g transform="translate(0 10)"><rect class="frame charset" y="14" width="112" height="100" rx="6"/><path class="rail" d="M56 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g><g transform="translate(18 28)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><g transform="translate(25.2 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g></g><path class="rail" d="M56 104V114"/><text class="caption start charset" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">One of:</text></g><path class="rail" d="M56 124V148"/><path class="rail loop" d="M56 10q0 -10 10 -10h46q10 0 10 10v114q0 10 -10 10h-46q-10 0 -10 -10"/><path class="rail arrow" d="M71 134l-5 -5m5 5l-5 5"/><text class="caption" x="61" y="145" stroke="#0f172a" stroke-width="5" paint-order="stroke">1 or more times</text></g><path class="rail" d="M76 414V428"/><g transform="translate(0 428)"><path class="rail" d="M76 0V20"/><g transform="translate(10 20)"><rect class="frame capture-0" y="14" width="142" height="206" rx="6"/><path class="rail" d="M66 0V24"/><g transform="translate(10 24)"><g transform="translate(35.2 0)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“.”</text></g><path class="rail" d="M56 24V38"/><g transform="translate(0 38)"><path class="rail" d="M56 0V10"/><g transform="translate(0 10)"><rect class="frame charset" y="14" width="112" height="100" rx="6"/><path class="rail" d="M56 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g><g transform="translate(18 28)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><g transform="translate(25.2 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g></g><path class="rail" d="M56 104V114"/><text class="caption start charset" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">One of:</text></g><path class="rail" d="M56 124V148"/><path class="rail loop" d="M56 10q0 -10 10 -10h46q10 0 10 10v114q0 10 -10 10h-46q-10 0 -10 -10"/><path class="rail arrow" d="M71 134l-5 -5m5 5l-5 5"/><text class="caption" x="61" y="145" stroke="#0f172a" stroke-width="5" paint-order="stroke">1 or more times</text></g></g><path class="rail" d="M66 210V220"/><text class="caption start capture-0" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">group #1</text></g><path class="rail" d="M76 240V274"/><path class="rail" d="M76 0q0 10 -10 10h-56q-10 0 -10 10V240q0 10 10 10h56q10 0 10 10"/><path class="rail loop" d="M76 20q0 -10 10 -10h66q10 0 10 10v220q0 10 -10 10h-66q-10 0 -10 -10"/><path class="rail arrow" d="M91 250l-5 -5m5 5l-5 5"/><text class="caption" x="81" y="271" stroke="#0f172a" stroke-width="5" paint-order="stroke">0 or more times</text></g><path class="rail" d="M76 702V716"/><g transform="translate(55.2 716)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“.”</text></g><path class="rail" d="M76 740V754"/><g transform="translate(20 754)"><path class="rail" d="M56 0V10"/><g transform="translate(0 10)"><rect class="frame charset" y="14" width="112" height="44" rx="6"/><path class="rail" d="M56 0V24"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g></g><path class="rail" d="M56 48V58"/><text class="caption start charset" x="6" y="11" stroke="#0f172a" stroke-width="5" paint-order="stroke">One of:</text></g><path class="rail" d="M56 68V92"/><path class="rail loop" d="M56 10q0 -10 10 -10h46q10 0 10 10v58q0 10 -10 10h-46q-10 0 -10 -10"/><path class="rail arrow" d="M71 78l-5 -5m5 5l-5 5"/><text class="caption" x="61" y="89" stroke="#0f172a" stroke-width="5" paint-order="stroke">1 or more times</text></g><path class="rail" d="M76 846V860"/><g transform="translate(19.199999999999996 860)"><rect class="node anchor" width="113.60000000000001" height="24" rx="5"/><text class="label anchor" x="56.800000000000004" y="16">end of string</text></g></g><path class="rail" d="M88 924V946"/><circle class="terminal" cx="88" cy="946" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws a* 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 158" width="140" height="158"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="140" height="158"/><circle class="terminal" cx="70" cy="18" r="6"/><path class="rail" d="M70 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><path class="rail" d="M58 0V20"/><g transform="translate(37.2 20)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g><path class="rail" d="M58 44V78"/><path class="rail" d="M58 0q0 10 -10 10h-10.8q-10 0 -10 10V44q0 10 10 10h10.8q10 0 10 10"/><path class="rail loop" d="M58 20q0 -10 10 -10h10.8q10 0 10 10v24q0 10 -10 10h-10.8q-10 0 -10 -10"/><path class="rail arrow" d="M73 54l-5 -5m5 5l-5 5"/><text class="caption" x="58" y="75" stroke="#0f172a" stroke-width="5" paint-order="stroke">0 or more times</text></g></g><path class="rail" d="M70 118V140"/><circle class="terminal" cx="70" cy="140" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws a+? 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 183.20000000000002 138" width="183.20000000000002" height="138"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="183.20000000000002" height="138"/><circle class="terminal" cx="86.60000000000001" cy="18" r="6"/><path class="rail" d="M86.60000000000001 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><path class="rail" d="M74.60000000000001 0V10"/><g transform="translate(53.80000000000001 10)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g><path class="rail" d="M74.60000000000001 34V58"/><path class="rail loop" d="M74.60000000000001 10q0 -10 10 -10h10.8q10 0 10 10v24q0 10 -10 10h-10.8q-10 0 -10 -10"/><text class="caption" x="79.60000000000001" y="55" stroke="#0f172a" stroke-width="5" paint-order="stroke">1 or more times, lazy</text></g></g><path class="rail" d="M86.60000000000001 98V120"/><circle class="terminal" cx="86.60000000000001" cy="120" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws a? 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 75.6 144" width="75.6" height="144"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="75.6" height="144"/><circle class="terminal" cx="42.8" cy="18" r="6"/><path class="rail" d="M42.8 18V40"/><g transform="translate(11.999999999999996 40)"><g transform="translate(0 0)"><path class="rail" d="M30.8 0V20"/><g transform="translate(10 20)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g><path class="rail" d="M30.8 44V64"/><path class="rail" d="M30.8 0q0 10 -10 10h-10.8q-10 0 -10 10V44q0 10 10 10h10.8q10 0 10 10"/></g></g><path class="rail" d="M42.8 104V126"/><circle class="terminal" cx="42.8" cy="126" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws a{2,4} 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 118.4 138" width="118.4" height="138"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="118.4" height="138"/><circle class="terminal" cx="54.2" cy="18" r="6"/><path class="rail" d="M54.2 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><path class="rail" d="M42.2 0V10"/><g transform="translate(21.400000000000002 10)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g><path class="rail" d="M42.2 34V58"/><path class="rail loop" d="M42.2 10q0 -10 10 -10h10.8q10 0 10 10v24q0 10 -10 10h-10.8q-10 0 -10 -10"/><path class="rail arrow" d="M57.2 44l-5 -5m5 5l-5 5"/><text class="caption" x="47.2" y="55" stroke="#0f172a" stroke-width="5" paint-order="stroke">2 to 4 times</text></g></g><path class="rail" d="M54.2 98V120"/><circle class="terminal" cx="54.2" cy="120" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws a|b|c 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164.8 144" width="164.8" height="144"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="164.8" height="144"/><circle class="terminal" cx="32.8" cy="18" r="6"/><path class="rail" d="M32.8 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><path class="rail" d="M20.8 0V20"/><g transform="translate(0 20)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g></g><path class="rail" d="M20.8 44V64"/><path class="rail" d="M20.8 0q0 10 10 10h29.60000000000001q10 0 10 10V20"/><g transform="translate(49.6 20)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M70.4 44q0 10 -10 10h-29.60000000000001q-10 0 -10 10V64"/><path class="rail" d="M20.8 0q0 10 10 10h79.2q10 0 10 10V20"/><g transform="translate(99.2 20)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“c”</text></g></g><path class="rail" d="M120 44q0 10 -10 10h-79.2q-10 0 -10 10V64"/></g></g><path class="rail" d="M32.8 104V126"/><circle class="terminal" cx="32.8" cy="126" r="6"/></svg>"
+`;
+
+exports[`renderSvg top to bottom > draws abc 1`] = `
+"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 104" width="80" height="104"><style>
+  .bg { fill: #0f172a; }
+  .rail { fill: none; stroke: #0092b8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .terminal { fill: #00d3f3; }
+  .node { stroke-width: 1.5; }
+  .node.literal { fill: #020618; stroke: #00d3f3; }
+  .node.escape { fill: #020618; stroke: #a684ff; }
+  .node.class { fill: #020618; stroke: #00d492; }
+  .node.anchor { fill: #f6339a; stroke: #f6339a; }
+  .node.charset { fill: #1d293d; stroke: #00b8db; }
+  .label { font: 13px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #a2f4fd; }
+  .label.escape { fill: #ddd6ff; }
+  .label.class { fill: #96f7d2; }
+  .label.anchor { fill: #020618; }
+  .caption { font: 11px ui-sans-serif, system-ui, sans-serif; fill: #00d3f3; text-anchor: middle; }
+  .caption.legend { text-anchor: start; }
+  .caption.start { text-anchor: start; fill: #ffdf20; }
+  .caption.assertion { fill: #fb64b6; }
+  .caption.charset { fill: #8ec5ff; }
+  .caption.negated { fill: #ffb86a; }
+  .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
+  .frame.assertion { stroke: #f6339a; }
+  .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
+  .frame.negated { stroke: #ff8904; fill: #2b1c12; }
+</style><rect class="bg" width="80" height="104"/><circle class="terminal" cx="40" cy="18" r="6"/><path class="rail" d="M40 18V40"/><g transform="translate(12 40)"><g transform="translate(0 0)"><rect class="node literal" width="56" height="24" rx="5"/><text class="label literal" x="28" y="16">“abc”</text></g></g><path class="rail" d="M40 64V86"/><circle class="terminal" cx="40" cy="86" r="6"/></svg>"
+`;
