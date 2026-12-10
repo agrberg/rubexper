@@ -249,9 +249,19 @@ input:focus {
   background: var(--magenta-dark);
   color: var(--magenta-pale);
 }
+.mirror mark.group {
+  background: color-mix(in srgb, var(--group-stroke) 30%, transparent);
+  color: var(--group-caption);
+}
+.mirror mark.group.outside {
+  background: none;
+  text-decoration: underline 2px var(--group-stroke);
+}
 .mirror mark.empty {
   display: inline-block;
   width: 0;
+  height: 1.2em;
+  vertical-align: text-bottom;
   border-left: 2px solid var(--magenta-base);
 }
 .row-detail {

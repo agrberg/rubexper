@@ -46,6 +46,23 @@ test('the first open loads the test box and the real engine matches a string', a
   await expect(page.locator('#copy-link-strings')).toBeVisible();
 });
 
+test('a match colors its groups, and an empty match shows a caret that has a height', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#source').fill('(?<first>a)(?<second>b)');
+  await openTestBox(page);
+  await page.locator('#tests-body textarea').fill('ab');
+
+  await expect(page.locator('#tests-body .mirror mark.group')).toHaveText(['a', 'b']);
+  await expect(page.locator('#tests-body .group-label')).toHaveText(['first', 'second']);
+  await expect(page.locator('#tests-body .mirror mark.empty')).toHaveCount(0);
+
+  await page.locator('#source').fill('(a*)');
+  await page.locator('#tests-body textarea').fill('bbb');
+  const caret = page.locator('#tests-body .mirror mark.empty');
+  await expect(caret).toHaveCount(1);
+  expect((await caret.boundingBox())!.height).toBeGreaterThan(0);
+});
+
 test('a row that runs past the time limit stops, and the page keeps working', async ({ page }) => {
   await page.goto('');
   await page.locator('#source').fill(String.raw`(a+)+\1$`);

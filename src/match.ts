@@ -5,6 +5,7 @@ export const N_FLAG_MESSAGE = 'The test box does not support the n flag. It matc
 export interface GroupResult {
   label: string;
   value: string | null;
+  span: [number, number] | null;
 }
 
 export type RowResult = { matched: false } | { matched: true; start: number; end: number; groups: GroupResult[] };
@@ -26,9 +27,10 @@ export function matchRow(regex: Regex, text: string): RowResult {
   for (const [name, numbers] of Object.entries(regex.names)) for (const number of numbers) nameOf.set(number, name);
   const [start, end] = found.offsets[0]!;
   const names = found.offsets.slice(1).map((_, index) => nameOf.get(index + 1) ?? String(index + 1));
-  const groups = found.offsets.slice(1).map((span, index) => ({
+  const groups = found.offsets.slice(1).map((span, index): GroupResult => ({
     label: names.filter((name) => name === names[index]).length > 1 ? `${names[index]} #${index + 1}` : names[index]!,
     value: span ? text.slice(span[0], span[1]) : null,
+    span: span ? [span[0], span[1]] : null,
   }));
   return { matched: true, start, end, groups };
 }
