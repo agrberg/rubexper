@@ -35,6 +35,13 @@ describe('renderSvg', () => {
     expect(renderSvg(parse('a'))).not.toBe(renderSvg(parse('b')));
   });
 
+  it('gives the seventh capture group the first color again and a plain group none', () => {
+    const frames = (source: string) => [...renderSvg(parse(source)).matchAll(/class="frame( capture-\d+)?"/g)];
+    const seven = frames('(a)(b)(c)(d)(e)(f)(g)').map((frame) => frame[1]);
+    expect(seven).toEqual([0, 1, 2, 3, 4, 5, 0].map((index) => ` capture-${index}`));
+    expect(frames('(?:a)')).toEqual([]);
+  });
+
   it('draws a loop only for repeats above one and a bypass only when zero is allowed', () => {
     expect(renderSvg(parse('a+'))).toContain('class="rail loop"');
     expect(renderSvg(parse('a?'))).not.toContain('class="rail loop"');

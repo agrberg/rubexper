@@ -1,4 +1,5 @@
 import type { Node, Seq } from '../parser/ast.ts';
+import { captureIndex } from './palette.ts';
 import { groupLabel, leafLabel, quantifierLabel } from './labels.ts';
 
 /** A drawn fragment. `svg` is in local coordinates; `mid` is the y of the rail that enters and leaves it. */
@@ -145,9 +146,9 @@ class Layout {
     if (node.t === 'named' || (node.t === 'capture' && !this.namedGroups)) number = ++this.captures;
     const inner = this.seq(node.c);
     const label = groupLabel(node.t, node.s, number);
-    return label
-      ? framed(inner, label, node.t.includes('look') || node.t === 'atomic' ? 'frame assertion' : 'frame')
-      : inner;
+    if (!label) return inner;
+    if (node.t.includes('look') || node.t === 'atomic') return framed(inner, label, 'frame assertion');
+    return framed(inner, label, number === null ? 'frame' : `frame capture-${captureIndex(number - 1)}`);
   }
 
   private conditional(node: Extract<Node, { k: 'cond'; t: 'open' }>): Box {
