@@ -87,6 +87,39 @@ test('a test box chunk that fails to load is fetched again on the next open', as
   await expect(page.locator('#tests-body textarea')).toBeVisible();
 });
 
+const WIDE_REGEX = String.raw`\d\w\s\d\w\s\d\w\s\d\w\s\d\w\s`;
+const diagramSize = async (page: Page) => (await page.locator('#diagram svg').boundingBox())!;
+
+test('a phone draws the diagram top to bottom, and the toggle and full-size button work', async ({ browser }) => {
+  const phone = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const page = await phone.newPage();
+  await page.goto('');
+  await page.locator('#source').fill(WIDE_REGEX);
+  await expect(page.locator('#diagram svg')).toBeVisible();
+  const down = await diagramSize(page);
+  expect(down.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  expect(down.height).toBeGreaterThan(down.width);
+
+  await page.getByRole('button', { name: 'Draw left to right' }).click();
+  const across = await diagramSize(page);
+  expect(across.height).toBeLessThan(across.width);
+
+  const popupPromise = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'View full size' }).click();
+  const popup = await popupPromise;
+  await expect(popup.locator('svg')).toHaveCount(1);
+  await phone.close();
+});
+
+test('a wide screen draws left to right and hides the full-size button', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#source').fill(WIDE_REGEX);
+  const across = await diagramSize(page);
+  expect(across.height).toBeLessThan(across.width);
+  await expect(page.locator('#toggle-orientation')).toBeVisible();
+  await expect(page.locator('#view-full')).toBeHidden();
+});
+
 for (const pageName of ['', 'docs.html']) {
   test(`${pageName || 'index.html'} serves its icons and the notices file under the /rubexper/ base`, async ({
     page,

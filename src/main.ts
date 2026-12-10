@@ -1,4 +1,12 @@
-import { applyPalette, renderDownloadIcon, renderFooter, renderHeader } from './chrome.ts';
+import {
+  applyPalette,
+  renderDownloadIcon,
+  renderExpandIcon,
+  renderFooter,
+  renderHeader,
+  renderOrientationIcon,
+} from './chrome.ts';
+import { watchDiagramBox } from './diagram-box.ts';
 import { renderExample } from './example-html.ts';
 import { EXAMPLES } from './examples.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
@@ -21,7 +29,11 @@ app.innerHTML = `
     <input id="flags" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
   </form>
   <div id="error" role="alert" hidden></div>
-  <div id="diagram" aria-live="polite"></div>
+  <div id="diagram-frame" hidden>
+    <div id="diagram" aria-live="polite"></div>
+    <button type="button" id="view-full" aria-label="View full size" title="View full size">${renderExpandIcon()}</button>
+    <button type="button" id="toggle-orientation"></button>
+  </div>
   <details id="tests">
     <summary>Test strings</summary>
     <div id="tests-body"></div>
@@ -50,12 +62,19 @@ const sourceInput = app.querySelector<HTMLInputElement>('#source')!;
 const flagsInput = app.querySelector<HTMLInputElement>('#flags')!;
 const errorBox = app.querySelector<HTMLDivElement>('#error')!;
 const diagram = app.querySelector<HTMLDivElement>('#diagram')!;
+const diagramFrame = app.querySelector<HTMLDivElement>('#diagram-frame')!;
+const orientationButton = app.querySelector<HTMLButtonElement>('#toggle-orientation')!;
+const refreshDiagramBox = watchDiagramBox(diagram);
+const PHONE_WIDTH = '(max-width: 600px)';
+// jsdom has no `matchMedia`.
+let vertical = window.matchMedia?.(PHONE_WIDTH).matches ?? false;
 const testsDetails = app.querySelector<HTMLDetailsElement>('#tests')!;
 const copyWithStrings = app.querySelector<HTMLButtonElement>('#copy-link-strings')!;
 let currentSvg = '';
 let testRows: string[] = [];
 let testBox: Promise<TestBox | undefined> | undefined;
 const ADDRESS_BAR_DELAY_MS = 250;
+const FULL_SIZE_URL_LIFETIME_MS = 60_000;
 
 function currentInput(): RegexInput {
   return { source: sourceInput.value, flags: flagsInput.value.replace(/[^mixnu]/g, '') };
@@ -106,24 +125,35 @@ function openTestBox(): Promise<TestBox | undefined> {
   return testBox;
 }
 
+function showDiagram(svg: string): void {
+  currentSvg = svg;
+  diagram.innerHTML = svg;
+  diagramFrame.hidden = svg === '';
+  refreshDiagramBox();
+}
+
+function syncOrientationButton(): void {
+  const label = vertical ? 'Draw left to right' : 'Draw top to bottom';
+  orientationButton.innerHTML = renderOrientationIcon(vertical);
+  orientationButton.title = label;
+  orientationButton.setAttribute('aria-label', label);
+}
+
 function render(): void {
   const input = currentInput();
   syncAddressBar();
   void testBox?.then((box) => box?.setRegex(input));
   if (input.source === '') {
-    currentSvg = '';
-    diagram.innerHTML = '';
+    showDiagram('');
     errorBox.hidden = true;
     return;
   }
   try {
-    currentSvg = renderSvg(parse(input.source, input.flags), input.flags);
-    diagram.innerHTML = currentSvg;
+    showDiagram(renderSvg(parse(input.source, input.flags), input.flags, vertical));
     errorBox.hidden = true;
   } catch (error) {
     if (!(error instanceof RegexSyntaxError)) throw error;
-    currentSvg = '';
-    diagram.innerHTML = '';
+    showDiagram('');
     errorBox.hidden = false;
     errorBox.textContent = `${error.message} (at position ${error.position})`;
   }
@@ -176,6 +206,20 @@ app
   .querySelector('#copy-link')!
   .addEventListener('click', (event) => copyLink(event, [], () => (copyLinkLabel.textContent = 'Copy link')));
 copyWithStrings.addEventListener('click', (event) => copyLink(event, filledRows(), syncAddressBar));
+
+orientationButton.addEventListener('click', () => {
+  vertical = !vertical;
+  syncOrientationButton();
+  render();
+});
+syncOrientationButton();
+
+app.querySelector('#view-full')!.addEventListener('click', () => {
+  if (!currentSvg) return;
+  const url = URL.createObjectURL(new Blob([currentSvg], { type: 'image/svg+xml' }));
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), FULL_SIZE_URL_LIFETIME_MS);
+});
 
 app.querySelector('#download-svg')!.addEventListener('click', () => {
   if (currentSvg) download('regex.svg', new Blob([currentSvg], { type: 'image/svg+xml' }));
