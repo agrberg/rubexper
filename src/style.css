@@ -187,7 +187,7 @@ input:focus {
   display: grid;
   gap: 12px;
 }
-.test-rows li {
+.test-rows > li {
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr) auto;
   gap: 4px 10px;
@@ -249,9 +249,19 @@ input:focus {
   background: var(--magenta-dark);
   color: var(--magenta-pale);
 }
+.mirror mark.group {
+  background: color-mix(in srgb, var(--group-stroke) 30%, transparent);
+  color: var(--group-caption);
+}
+.mirror mark.group.outside {
+  background: none;
+  text-decoration: underline 2px var(--group-stroke);
+}
 .mirror mark.empty {
   display: inline-block;
   width: 0;
+  height: 1.2em;
+  vertical-align: text-bottom;
   border-left: 2px solid var(--magenta-base);
 }
 .row-detail {
@@ -266,17 +276,35 @@ input:focus {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 4px;
+  grid-template-columns: repeat(auto-fit, minmax(16ch, 1fr));
+  gap: 6px 12px;
+}
+.groups li {
+  min-width: 0;
+  padding-left: 8px;
+  border-left: 3px solid var(--group-stroke);
 }
 .group-label {
-  color: var(--magenta-base);
-  font-family: ui-monospace, Menlo, monospace;
+  display: block;
+  overflow: hidden;
+  color: var(--group-caption);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-detail .groups code.nil {
+  color: var(--cyan-deep);
+  font-style: italic;
 }
 .row-detail .groups code {
-  display: inline;
+  display: -webkit-box;
+  overflow: hidden;
   padding: 2px 4px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 /* The size of a one-line row: 1.4rem of text, 8px of padding on each side, and the 1px border. */
 .remove-row {

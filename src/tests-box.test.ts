@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CAPTURE_COLORS } from './render/palette.ts';
 import type { Outcome } from './runner.ts';
 import { mountTestBox } from './tests-box.ts';
 
@@ -149,12 +150,113 @@ describe('mountTestBox', () => {
       start: 0,
       end: 1,
       groups: [
-        { label: '1', value: null },
-        { label: 'year', value: 'x"y' },
+        { label: '1', value: null, span: null },
+        { label: 'year', value: 'x"y', span: [0, 1] },
       ],
     });
     await settled();
 
-    expect([...root.querySelectorAll('.groups li')].map((item) => item.textContent)).toEqual(['1 nil', 'year "x\\"y"']);
+    const cells = [...root.querySelectorAll('.groups li')];
+    expect(
+      cells.map((item) => [item.querySelector('.group-label')!.textContent, item.querySelector('code')!.textContent]),
+    ).toEqual([
+      ['1', 'nil'],
+      ['year', '"x\\"y"'],
+    ]);
+  });
+
+  it('gives a group name a tooltip, so a long name that the cell cuts off can still be read', async () => {
+    const { root } = mount(['a']);
+    fake.pending[0]!.settle({
+      matched: true,
+      start: 0,
+      end: 1,
+      groups: [{ label: 'a_very_long_group_name', value: 'a', span: [0, 1] }],
+    });
+    await settled();
+
+    expect(root.querySelector<HTMLElement>('.group-label')!.title).toBe('a_very_long_group_name');
+  });
+
+  it('marks nil but not an empty string, so the two read differently', async () => {
+    const { root } = mount(['a']);
+    fake.pending[0]!.settle({
+      matched: true,
+      start: 0,
+      end: 1,
+      groups: [
+        { label: '1', value: null, span: null },
+        { label: '2', value: '', span: [1, 1] },
+      ],
+    });
+    await settled();
+
+    const values = [...root.querySelectorAll('.groups code')];
+    expect(values.map((code) => code.classList.contains('nil'))).toEqual([true, false]);
+    expect(values.map((code) => code.textContent)).toEqual(['nil', '""']);
+  });
+
+  it('colors each group cell and each captured span with the color of its group number', async () => {
+    const { root } = mount(['ab']);
+    fake.pending[0]!.settle({
+      matched: true,
+      start: 0,
+      end: 2,
+      groups: [
+        { label: 'x', value: 'a', span: [0, 1] },
+        { label: 'y', value: 'b', span: [1, 2] },
+      ],
+    });
+    await settled();
+
+    const stroke = (element: Element) => (element as HTMLElement).style.getPropertyValue('--group-stroke');
+    expect([...root.querySelectorAll('.groups li')].map(stroke)).toEqual([
+      CAPTURE_COLORS[0].stroke,
+      CAPTURE_COLORS[1].stroke,
+    ]);
+    const marks = [...root.querySelectorAll('.mirror mark.group')];
+    expect(marks.map((mark) => mark.textContent)).toEqual(['a', 'b']);
+    expect(marks.map(stroke)).toEqual([CAPTURE_COLORS[0].stroke, CAPTURE_COLORS[1].stroke]);
+  });
+
+  it('paints a match with no groups as one plain mark', async () => {
+    const { root } = mount(['ab']);
+    fake.pending[0]!.settle({ matched: true, start: 0, end: 2, groups: [] });
+    await settled();
+
+    const marks = root.querySelectorAll('.mirror mark');
+    expect(marks).toHaveLength(1);
+    expect(marks[0]!.classList.contains('group')).toBe(false);
+    expect(root.querySelectorAll('.groups li')).toHaveLength(0);
+  });
+
+  it('underlines group text outside the match and leaves unmatched text unmarked', async () => {
+    const { root } = mount(['abc']);
+    fake.pending[0]!.settle({
+      matched: true,
+      start: 1,
+      end: 2,
+      groups: [{ label: 'peek', value: 'abc', span: [0, 3] }],
+    });
+    await settled();
+
+    const marks = [...root.querySelectorAll('.mirror mark')];
+    expect(marks.map((mark) => [mark.textContent, mark.classList.contains('outside')])).toEqual([
+      ['a', true],
+      ['b', false],
+      ['c', true],
+    ]);
+  });
+
+  it('draws a caret for an empty match and for no other match', async () => {
+    const { root } = mount(['bbb', 'b']);
+    fake.pending[0]!.settle({ matched: true, start: 0, end: 0, groups: [] });
+    await settled();
+    fake.pending[1]!.settle({ matched: true, start: 0, end: 1, groups: [] });
+    await settled();
+
+    const [empty, filled] = [...root.querySelectorAll('.mirror')];
+    expect(empty!.querySelectorAll('mark.empty')).toHaveLength(1);
+    expect(filled!.querySelectorAll('mark.empty')).toHaveLength(0);
   });
 });

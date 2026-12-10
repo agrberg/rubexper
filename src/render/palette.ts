@@ -14,11 +14,12 @@ export const PALETTE = {
   violet: { base: '#a684ff', pale: '#ddd6ff' },
   green: { base: '#00d492', pale: '#96f7d2' },
   yellow: { base: '#fdc700', bright: '#ffdf20' },
+  lime: { base: '#9ae600', pale: '#d8f999' },
   blue: { base: '#51a2ff', pale: '#8ec5ff', tint: '#1a2744' },
   orange: { base: '#ff8904', pale: '#ffb86a', tint: '#2b1c12' },
 } as const;
 
-const { night, cyan, magenta, violet, green, yellow, blue, orange } = PALETTE;
+const { night, cyan, magenta, violet, green, yellow, lime, blue, orange } = PALETTE;
 
 export const COLORS = {
   background: night.page,
@@ -35,3 +36,15 @@ export const COLORS = {
   oneOf: { stroke: blue.base, fill: blue.tint, caption: blue.pale },
   noneOf: { stroke: orange.base, fill: orange.tint, caption: orange.pale },
 } as const;
+
+// Capture group n uses entry captureIndex(n - 1), in the diagram frame and in the test box.
+export const CAPTURE_COLORS = [
+  { stroke: yellow.base, caption: yellow.bright },
+  { stroke: violet.base, caption: violet.pale },
+  { stroke: green.base, caption: green.pale },
+  { stroke: orange.base, caption: orange.pale },
+  { stroke: blue.base, caption: blue.pale },
+  { stroke: lime.base, caption: lime.pale },
+] as const;
+
+export const captureIndex = (groupIndex: number): number => groupIndex % CAPTURE_COLORS.length;

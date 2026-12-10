@@ -1,6 +1,6 @@
 import type { Seq } from '../parser/ast.ts';
 import { layoutRoot } from './layout.ts';
-import { COLORS } from './palette.ts';
+import { CAPTURE_COLORS, COLORS } from './palette.ts';
 
 const MARGIN = 12;
 const END_RADIUS = 6;
@@ -37,6 +37,10 @@ const STYLE = `
   .caption.charset { fill: ${C.oneOf.caption}; }
   .caption.negated { fill: ${C.noneOf.caption}; }
   .frame { fill: none; stroke: ${C.group.stroke}; stroke-width: 1.5; stroke-dasharray: 5 3; }
+${CAPTURE_COLORS.map(
+  (color, index) => `  .frame.capture-${index} { stroke: ${color.stroke}; }
+  .caption.capture-${index} { fill: ${color.caption}; }`,
+).join('\n')}
   .frame.assertion { stroke: ${C.assertion.stroke}; }
   .frame.charset { stroke: ${C.oneOf.stroke}; stroke-dasharray: none; fill: ${C.oneOf.fill}; }
   .frame.negated { stroke: ${C.noneOf.stroke}; fill: ${C.noneOf.fill}; }

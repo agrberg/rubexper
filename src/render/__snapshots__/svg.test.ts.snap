@@ -22,6 +22,18 @@ exports[`renderSvg > draws (?<=\\$)\\d+(?:\\.\\d\\d)? 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -50,10 +62,22 @@ exports[`renderSvg > draws (?<year>\\d{4})-(?<month>\\d{2}) 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
-</style><rect class="bg" width="396.8" height="106"/><circle class="terminal" cx="18" cy="48" r="6"/><path class="rail" d="M18 48H40"/><g transform="translate(40 12)"><g transform="translate(0 0)"><rect class="frame" y="14" width="120" height="68" rx="6"/><text class="caption start" x="6" y="11">group “year” #1</text><path class="rail" d="M0 36H22"/><g transform="translate(22 24)"><g transform="translate(0 0)"><path class="rail" d="M0 12H10"/><g transform="translate(10 0)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M66 12H76"/><path class="rail loop" d="M10 12q-10 0 -10 10v2q0 10 10 10h56q10 0 10 -10v-2q0 -10 -10 -10"/><path class="rail arrow" d="M76 27l5 -5m-5 5l-5 -5"/><text class="caption" x="38" y="45">4 times</text></g></g><path class="rail" d="M98 36H120"/></g><path class="rail" d="M120 36H134"/><g transform="translate(134 24)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“-”</text></g><path class="rail" d="M175.6 36H189.6"/><g transform="translate(189.6 0)"><rect class="frame" y="14" width="127.2" height="68" rx="6"/><text class="caption start" x="6" y="11">group “month” #2</text><path class="rail" d="M0 36H25.6"/><g transform="translate(25.6 24)"><g transform="translate(0 0)"><path class="rail" d="M0 12H10"/><g transform="translate(10 0)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M66 12H76"/><path class="rail loop" d="M10 12q-10 0 -10 10v2q0 10 10 10h56q10 0 10 -10v-2q0 -10 -10 -10"/><path class="rail arrow" d="M76 27l5 -5m-5 5l-5 -5"/><text class="caption" x="38" y="45">2 times</text></g></g><path class="rail" d="M101.6 36H127.2"/></g></g><path class="rail" d="M356.8 48H378.8"/><circle class="terminal" cx="378.8" cy="48" r="6"/></svg>"
+</style><rect class="bg" width="396.8" height="106"/><circle class="terminal" cx="18" cy="48" r="6"/><path class="rail" d="M18 48H40"/><g transform="translate(40 12)"><g transform="translate(0 0)"><rect class="frame capture-0" y="14" width="120" height="68" rx="6"/><text class="caption start capture-0" x="6" y="11">group “year” #1</text><path class="rail" d="M0 36H22"/><g transform="translate(22 24)"><g transform="translate(0 0)"><path class="rail" d="M0 12H10"/><g transform="translate(10 0)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M66 12H76"/><path class="rail loop" d="M10 12q-10 0 -10 10v2q0 10 10 10h56q10 0 10 -10v-2q0 -10 -10 -10"/><path class="rail arrow" d="M76 27l5 -5m-5 5l-5 -5"/><text class="caption" x="38" y="45">4 times</text></g></g><path class="rail" d="M98 36H120"/></g><path class="rail" d="M120 36H134"/><g transform="translate(134 24)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“-”</text></g><path class="rail" d="M175.6 36H189.6"/><g transform="translate(189.6 0)"><rect class="frame capture-1" y="14" width="127.2" height="68" rx="6"/><text class="caption start capture-1" x="6" y="11">group “month” #2</text><path class="rail" d="M0 36H25.6"/><g transform="translate(25.6 24)"><g transform="translate(0 0)"><path class="rail" d="M0 12H10"/><g transform="translate(10 0)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><path class="rail" d="M66 12H76"/><path class="rail loop" d="M10 12q-10 0 -10 10v2q0 10 10 10h56q10 0 10 -10v-2q0 -10 -10 -10"/><path class="rail arrow" d="M76 27l5 -5m-5 5l-5 -5"/><text class="caption" x="38" y="45">2 times</text></g></g><path class="rail" d="M101.6 36H127.2"/></g></g><path class="rail" d="M356.8 48H378.8"/><circle class="terminal" cx="378.8" cy="48" r="6"/></svg>"
 `;
 
 exports[`renderSvg > draws (?>a++) 1`] = `
@@ -78,6 +102,18 @@ exports[`renderSvg > draws (?>a++) 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -106,6 +142,18 @@ exports[`renderSvg > draws (?~ab)\\K\\G 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -134,10 +182,22 @@ exports[`renderSvg > draws (a)(?(1)b|c) 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
-</style><rect class="bg" width="305.2" height="178"/><circle class="terminal" cx="18" cy="96" r="6"/><path class="rail" d="M18 96H40"/><g transform="translate(40 12)"><g transform="translate(0 48)"><rect class="frame" y="14" width="69.6" height="44" rx="6"/><text class="caption start" x="6" y="11">group #1</text><path class="rail" d="M0 36H13.999999999999996"/><g transform="translate(13.999999999999996 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g></g><path class="rail" d="M55.599999999999994 36H69.6"/></g><path class="rail" d="M69.6 84H83.6"/><g transform="translate(83.6 0)"><rect class="frame" y="14" width="141.6" height="140" rx="6"/><text class="caption start" x="6" y="11">if group 1 matched</text><path class="rail" d="M0 84H40"/><g transform="translate(40 24)"><g transform="translate(0 0)"><rect class="frame" y="14" width="61.6" height="44" rx="6"/><text class="caption start" x="6" y="11">then</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M51.6 36H61.6"/></g><g transform="translate(0 62)"><rect class="frame" y="14" width="61.6" height="44" rx="6"/><text class="caption start" x="6" y="11">else</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“c”</text></g></g><path class="rail" d="M51.6 36H61.6"/></g></g><path class="rail" d="M101.6 84H141.6"/></g></g><path class="rail" d="M265.2 96H287.2"/><circle class="terminal" cx="287.2" cy="96" r="6"/></svg>"
+</style><rect class="bg" width="305.2" height="178"/><circle class="terminal" cx="18" cy="96" r="6"/><path class="rail" d="M18 96H40"/><g transform="translate(40 12)"><g transform="translate(0 48)"><rect class="frame capture-0" y="14" width="69.6" height="44" rx="6"/><text class="caption start capture-0" x="6" y="11">group #1</text><path class="rail" d="M0 36H13.999999999999996"/><g transform="translate(13.999999999999996 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g></g><path class="rail" d="M55.599999999999994 36H69.6"/></g><path class="rail" d="M69.6 84H83.6"/><g transform="translate(83.6 0)"><rect class="frame" y="14" width="141.6" height="140" rx="6"/><text class="caption start" x="6" y="11">if group 1 matched</text><path class="rail" d="M0 84H40"/><g transform="translate(40 24)"><g transform="translate(0 0)"><rect class="frame" y="14" width="61.6" height="44" rx="6"/><text class="caption start" x="6" y="11">then</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M51.6 36H61.6"/></g><g transform="translate(0 62)"><rect class="frame" y="14" width="61.6" height="44" rx="6"/><text class="caption start" x="6" y="11">else</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“c”</text></g></g><path class="rail" d="M51.6 36H61.6"/></g></g><path class="rail" d="M101.6 84H141.6"/></g></g><path class="rail" d="M265.2 96H287.2"/><circle class="terminal" cx="287.2" cy="96" r="6"/></svg>"
 `;
 
 exports[`renderSvg > draws (a|b)c 1`] = `
@@ -162,10 +222,22 @@ exports[`renderSvg > draws (a|b)c 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
-</style><rect class="bg" width="237.2" height="114"/><circle class="terminal" cx="18" cy="48" r="6"/><path class="rail" d="M18 48H40"/><g transform="translate(40 12)"><g transform="translate(0 0)"><rect class="frame" y="14" width="101.6" height="76" rx="6"/><text class="caption start" x="6" y="11">group #1</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><path class="rail" d="M0 12H20"/><g transform="translate(20 0)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g></g><path class="rail" d="M61.6 12H81.6"/><path class="rail" d="M0 12q10 0 10 10v12q0 10 10 10H20"/><g transform="translate(20 32)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M61.6 44q9.999999999999996 0 9.999999999999996 -9.999999999999996v-12.000000000000007q0 -9.999999999999996 9.999999999999996 -9.999999999999996H81.6"/></g></g><path class="rail" d="M91.6 36H101.6"/></g><path class="rail" d="M101.6 36H115.6"/><g transform="translate(115.6 24)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“c”</text></g></g><path class="rail" d="M197.2 48H219.2"/><circle class="terminal" cx="219.2" cy="48" r="6"/></svg>"
+</style><rect class="bg" width="237.2" height="114"/><circle class="terminal" cx="18" cy="48" r="6"/><path class="rail" d="M18 48H40"/><g transform="translate(40 12)"><g transform="translate(0 0)"><rect class="frame capture-0" y="14" width="101.6" height="76" rx="6"/><text class="caption start capture-0" x="6" y="11">group #1</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><path class="rail" d="M0 12H20"/><g transform="translate(20 0)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“a”</text></g></g><path class="rail" d="M61.6 12H81.6"/><path class="rail" d="M0 12q10 0 10 10v12q0 10 10 10H20"/><g transform="translate(20 32)"><g transform="translate(0 0)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“b”</text></g></g><path class="rail" d="M61.6 44q9.999999999999996 0 9.999999999999996 -9.999999999999996v-12.000000000000007q0 -9.999999999999996 9.999999999999996 -9.999999999999996H81.6"/></g></g><path class="rail" d="M91.6 36H101.6"/></g><path class="rail" d="M101.6 36H115.6"/><g transform="translate(115.6 24)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“c”</text></g></g><path class="rail" d="M197.2 48H219.2"/><circle class="terminal" cx="219.2" cy="48" r="6"/></svg>"
 `;
 
 exports[`renderSvg > draws [[:alpha:]\\p{Han}] 1`] = `
@@ -190,6 +262,18 @@ exports[`renderSvg > draws [[:alpha:]\\p{Han}] 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -218,6 +302,18 @@ exports[`renderSvg > draws [^a-c&&[^b]] 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -246,10 +342,22 @@ exports[`renderSvg > draws \\A[\\w+\\-.]+@[a-z\\d\\-]+(\\.[a-z\\d\\-]+)*\\.[a-z]
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
-</style><rect class="bg" width="1175.2" height="230"/><circle class="terminal" cx="18" cy="110" r="6"/><path class="rail" d="M18 110H40"/><g transform="translate(40 12)"><g transform="translate(0 86)"><rect class="node anchor" width="128" height="24" rx="5"/><text class="label anchor" x="64" y="16">start of string</text></g><path class="rail" d="M128 98H142"/><g transform="translate(142 20)"><path class="rail" d="M0 78H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="140.8" height="128" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 78H10.000000000000007"/><g transform="translate(10.000000000000007 24)"><g transform="translate(0 0)"><rect class="node class" width="120.8" height="24" rx="5"/><text class="label class" x="60.4" y="16">word character</text></g><g transform="translate(39.599999999999994 28)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“+”</text></g><g transform="translate(39.599999999999994 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g><g transform="translate(39.599999999999994 84)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“.”</text></g></g><path class="rail" d="M130.8 78H140.8"/></g><path class="rail" d="M150.8 78H160.8"/><path class="rail loop" d="M10 78q-10 0 -10 10v54q0 10 10 10h140.8q10 0 10 -10v-54q0 -10 -10 -10"/><path class="rail arrow" d="M160.8 93l5 -5m-5 5l-5 -5"/><text class="caption" x="80.4" y="163">1 or more times</text></g><path class="rail" d="M302.8 98H316.8"/><g transform="translate(316.8 86)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“@”</text></g><path class="rail" d="M358.40000000000003 98H372.40000000000003"/><g transform="translate(372.40000000000003 34)"><path class="rail" d="M0 64H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="112" height="100" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 64H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g><g transform="translate(18 28)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><g transform="translate(25.2 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g></g><path class="rail" d="M102 64H112"/></g><path class="rail" d="M122 64H132"/><path class="rail loop" d="M10 64q-10 0 -10 10v40q0 10 10 10h112q10 0 10 -10v-40q0 -10 -10 -10"/><path class="rail arrow" d="M132 79l5 -5m-5 5l-5 -5"/><text class="caption" x="66" y="135">1 or more times</text></g><path class="rail" d="M504.40000000000003 98H518.4000000000001"/><g transform="translate(518.4000000000001 0)"><path class="rail" d="M0 98H20"/><g transform="translate(20 10)"><rect class="frame" y="14" width="207.6" height="158" rx="6"/><text class="caption start" x="6" y="11">group #1</text><path class="rail" d="M0 88H10"/><g transform="translate(10 24)"><g transform="translate(0 52)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“.”</text></g><path class="rail" d="M41.6 64H55.6"/><g transform="translate(55.6 0)"><path class="rail" d="M0 64H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="112" height="100" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 64H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g><g transform="translate(18 28)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><g transform="translate(25.2 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g></g><path class="rail" d="M102 64H112"/></g><path class="rail" d="M122 64H132"/><path class="rail loop" d="M10 64q-10 0 -10 10v40q0 10 10 10h112q10 0 10 -10v-40q0 -10 -10 -10"/><path class="rail arrow" d="M132 79l5 -5m-5 5l-5 -5"/><text class="caption" x="66" y="135">1 or more times</text></g></g><path class="rail" d="M197.6 88H207.6"/></g><path class="rail" d="M227.6 98H247.6"/><path class="rail" d="M0 98q10 0 10 -10v-78q0 -10 10 -10H227.6q10 0 10 10v78q0 10 10 10"/><path class="rail loop" d="M20 98q-10 0 -10 10v74q0 10 10 10h207.6q10 0 10 -10v-74q0 -10 -10 -10"/><path class="rail arrow" d="M237.6 113l5 -5m-5 5l-5 -5"/><text class="caption" x="123.8" y="203">0 or more times</text></g><path class="rail" d="M766.0000000000001 98H780.0000000000001"/><g transform="translate(780.0000000000001 86)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“.”</text></g><path class="rail" d="M821.6000000000001 98H835.6000000000001"/><g transform="translate(835.6000000000001 62)"><path class="rail" d="M0 36H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="112" height="44" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g></g><path class="rail" d="M102 36H112"/></g><path class="rail" d="M122 36H132"/><path class="rail loop" d="M10 36q-10 0 -10 10v12q0 10 10 10h112q10 0 10 -10v-12q0 -10 -10 -10"/><path class="rail arrow" d="M132 51l5 -5m-5 5l-5 -5"/><text class="caption" x="66" y="79">1 or more times</text></g><path class="rail" d="M967.6000000000001 98H981.6000000000001"/><g transform="translate(981.6000000000001 86)"><rect class="node anchor" width="113.60000000000001" height="24" rx="5"/><text class="label anchor" x="56.800000000000004" y="16">end of string</text></g></g><path class="rail" d="M1135.2 110H1157.2"/><circle class="terminal" cx="1157.2" cy="110" r="6"/></svg>"
+</style><rect class="bg" width="1175.2" height="230"/><circle class="terminal" cx="18" cy="110" r="6"/><path class="rail" d="M18 110H40"/><g transform="translate(40 12)"><g transform="translate(0 86)"><rect class="node anchor" width="128" height="24" rx="5"/><text class="label anchor" x="64" y="16">start of string</text></g><path class="rail" d="M128 98H142"/><g transform="translate(142 20)"><path class="rail" d="M0 78H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="140.8" height="128" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 78H10.000000000000007"/><g transform="translate(10.000000000000007 24)"><g transform="translate(0 0)"><rect class="node class" width="120.8" height="24" rx="5"/><text class="label class" x="60.4" y="16">word character</text></g><g transform="translate(39.599999999999994 28)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“+”</text></g><g transform="translate(39.599999999999994 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g><g transform="translate(39.599999999999994 84)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“.”</text></g></g><path class="rail" d="M130.8 78H140.8"/></g><path class="rail" d="M150.8 78H160.8"/><path class="rail loop" d="M10 78q-10 0 -10 10v54q0 10 10 10h140.8q10 0 10 -10v-54q0 -10 -10 -10"/><path class="rail arrow" d="M160.8 93l5 -5m-5 5l-5 -5"/><text class="caption" x="80.4" y="163">1 or more times</text></g><path class="rail" d="M302.8 98H316.8"/><g transform="translate(316.8 86)"><rect class="node literal" width="41.6" height="24" rx="5"/><text class="label literal" x="20.8" y="16">“@”</text></g><path class="rail" d="M358.40000000000003 98H372.40000000000003"/><g transform="translate(372.40000000000003 34)"><path class="rail" d="M0 64H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="112" height="100" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 64H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g><g transform="translate(18 28)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><g transform="translate(25.2 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g></g><path class="rail" d="M102 64H112"/></g><path class="rail" d="M122 64H132"/><path class="rail loop" d="M10 64q-10 0 -10 10v40q0 10 10 10h112q10 0 10 -10v-40q0 -10 -10 -10"/><path class="rail arrow" d="M132 79l5 -5m-5 5l-5 -5"/><text class="caption" x="66" y="135">1 or more times</text></g><path class="rail" d="M504.40000000000003 98H518.4000000000001"/><g transform="translate(518.4000000000001 0)"><path class="rail" d="M0 98H20"/><g transform="translate(20 10)"><rect class="frame capture-0" y="14" width="207.6" height="158" rx="6"/><text class="caption start capture-0" x="6" y="11">group #1</text><path class="rail" d="M0 88H10"/><g transform="translate(10 24)"><g transform="translate(0 52)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“.”</text></g><path class="rail" d="M41.6 64H55.6"/><g transform="translate(55.6 0)"><path class="rail" d="M0 64H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="112" height="100" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 64H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g><g transform="translate(18 28)"><rect class="node class" width="56" height="24" rx="5"/><text class="label class" x="28" y="16">digit</text></g><g transform="translate(25.2 56)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“-”</text></g></g><path class="rail" d="M102 64H112"/></g><path class="rail" d="M122 64H132"/><path class="rail loop" d="M10 64q-10 0 -10 10v40q0 10 10 10h112q10 0 10 -10v-40q0 -10 -10 -10"/><path class="rail arrow" d="M132 79l5 -5m-5 5l-5 -5"/><text class="caption" x="66" y="135">1 or more times</text></g></g><path class="rail" d="M197.6 88H207.6"/></g><path class="rail" d="M227.6 98H247.6"/><path class="rail" d="M0 98q10 0 10 -10v-78q0 -10 10 -10H227.6q10 0 10 10v78q0 10 10 10"/><path class="rail loop" d="M20 98q-10 0 -10 10v74q0 10 10 10h207.6q10 0 10 -10v-74q0 -10 -10 -10"/><path class="rail arrow" d="M237.6 113l5 -5m-5 5l-5 -5"/><text class="caption" x="123.8" y="203">0 or more times</text></g><path class="rail" d="M766.0000000000001 98H780.0000000000001"/><g transform="translate(780.0000000000001 86)"><rect class="node escape" width="41.6" height="24" rx="5"/><text class="label escape" x="20.8" y="16">“.”</text></g><path class="rail" d="M821.6000000000001 98H835.6000000000001"/><g transform="translate(835.6000000000001 62)"><path class="rail" d="M0 36H10"/><g transform="translate(10 0)"><rect class="frame charset" y="14" width="112" height="44" rx="6"/><text class="caption start charset" x="6" y="11">One of:</text><path class="rail" d="M0 36H10"/><g transform="translate(10 24)"><g transform="translate(0 0)"><rect class="node charset" width="92" height="24" rx="5"/><text class="label charset" x="46" y="16">“a” to “z”</text></g></g><path class="rail" d="M102 36H112"/></g><path class="rail" d="M122 36H132"/><path class="rail loop" d="M10 36q-10 0 -10 10v12q0 10 10 10h112q10 0 10 -10v-12q0 -10 -10 -10"/><path class="rail arrow" d="M132 51l5 -5m-5 5l-5 -5"/><text class="caption" x="66" y="79">1 or more times</text></g><path class="rail" d="M967.6000000000001 98H981.6000000000001"/><g transform="translate(981.6000000000001 86)"><rect class="node anchor" width="113.60000000000001" height="24" rx="5"/><text class="label anchor" x="56.800000000000004" y="16">end of string</text></g></g><path class="rail" d="M1135.2 110H1157.2"/><circle class="terminal" cx="1157.2" cy="110" r="6"/></svg>"
 `;
 
 exports[`renderSvg > draws a* 1`] = `
@@ -274,6 +382,18 @@ exports[`renderSvg > draws a* 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -302,6 +422,18 @@ exports[`renderSvg > draws a+? 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -330,6 +462,18 @@ exports[`renderSvg > draws a? 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -358,6 +502,18 @@ exports[`renderSvg > draws a{2,4} 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -386,6 +542,18 @@ exports[`renderSvg > draws a|b|c 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }
@@ -414,6 +582,18 @@ exports[`renderSvg > draws abc 1`] = `
   .caption.charset { fill: #8ec5ff; }
   .caption.negated { fill: #ffb86a; }
   .frame { fill: none; stroke: #fdc700; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame.capture-0 { stroke: #fdc700; }
+  .caption.capture-0 { fill: #ffdf20; }
+  .frame.capture-1 { stroke: #a684ff; }
+  .caption.capture-1 { fill: #ddd6ff; }
+  .frame.capture-2 { stroke: #00d492; }
+  .caption.capture-2 { fill: #96f7d2; }
+  .frame.capture-3 { stroke: #ff8904; }
+  .caption.capture-3 { fill: #ffb86a; }
+  .frame.capture-4 { stroke: #51a2ff; }
+  .caption.capture-4 { fill: #8ec5ff; }
+  .frame.capture-5 { stroke: #9ae600; }
+  .caption.capture-5 { fill: #d8f999; }
   .frame.assertion { stroke: #f6339a; }
   .frame.charset { stroke: #51a2ff; stroke-dasharray: none; fill: #1a2744; }
   .frame.negated { stroke: #ff8904; fill: #2b1c12; }

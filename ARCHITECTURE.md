@@ -64,6 +64,7 @@ The test box runs the regex with Ruby's own engine. The engine is the [ruby-onig
 
 - `main.ts` builds the closed `<details id="tests">` and loads `tests-box.ts` with `import()` on the first open, or at page load when the hash has `&t=` parts. A regex-only page load never fetches the box, the Worker, or the `.wasm`.
 - `tests-box.ts` owns the rows: the textarea with a highlight layer behind it, the ✓ or ✗, and the group list. It sends rows one at a time.
+- `segments.ts` has no DOM code. It splits a row's text into runs by owning group, for the highlight layer. Where groups nest, the higher group number owns the text. `segments.test.ts` covers it.
 - `runner.ts` owns one module Worker and the 1 second limit. A search cannot stop part way, so on a timeout it ends the Worker, marks the row, and starts a new Worker for the next row.
 - `engine.worker.ts` loads the engine, compiles once per pattern, and answers each row with `match.ts`.
 - `match.ts` has no DOM or Worker code. It turns a compiled regex and a string into offsets and group values, and it refuses the `n` flag. `match.test.ts` runs it against the real engine in Node.

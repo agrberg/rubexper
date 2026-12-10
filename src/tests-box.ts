@@ -1,5 +1,7 @@
+import { CAPTURE_COLORS, captureIndex } from './render/palette.ts';
 import { renderAddIcon, renderRemoveIcon } from './chrome.ts';
 import type { RowResult } from './match.ts';
+import { highlightSegments, type Segment } from './segments.ts';
 import { Runner, TIME_LIMIT_MS, type Outcome } from './runner.ts';
 import type { RegexInput } from './url.ts';
 
@@ -41,17 +43,23 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
     errorBox.textContent = message;
   }
 
-  function paintMirror(row: Row, text: string, match: RowResult | undefined): void {
-    const [start, end] = match?.matched ? [match.start, match.end] : [0, 0];
-    const parts: (string | HTMLElement)[] = [];
-    if (match?.matched) {
-      const mark = document.createElement('mark');
-      mark.textContent = text.slice(start, end);
-      mark.classList.toggle('empty', start === end);
-      parts.push(text.slice(0, start), mark, text.slice(end));
-    } else {
-      parts.push(text);
+  function paintSegment({ text, group, inMatch }: Segment): string | HTMLElement {
+    if (group === null && !inMatch) return text;
+    const mark = document.createElement('mark');
+    mark.textContent = text;
+    mark.classList.toggle('empty', text === '');
+    if (group !== null) {
+      const color = CAPTURE_COLORS[captureIndex(group)]!;
+      mark.classList.add('group');
+      mark.classList.toggle('outside', !inMatch);
+      mark.style.setProperty('--group-stroke', color.stroke);
+      mark.style.setProperty('--group-caption', color.caption);
     }
+    return mark;
+  }
+
+  function paintMirror(row: Row, text: string, match: RowResult | undefined): void {
+    const parts = match?.matched ? highlightSegments(text, match).map((segment) => paintSegment(segment)) : [text];
     // A zero-width space keeps a trailing newline from collapsing, so the mirror stays as tall as the textarea.
     row.mirror.replaceChildren(...parts, '​');
   }
@@ -63,14 +71,20 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
     } else if ('matched' in outcome && outcome.matched) {
       const groups = document.createElement('ul');
       groups.className = 'groups';
-      for (const { label, value } of outcome.groups) {
+      for (const [index, { label, value }] of outcome.groups.entries()) {
         const item = document.createElement('li');
+        const color = CAPTURE_COLORS[captureIndex(index)]!;
+        item.style.setProperty('--group-stroke', color.stroke);
+        item.style.setProperty('--group-caption', color.caption);
         const name = document.createElement('span');
         name.className = 'group-label';
         name.textContent = label;
+        name.title = label;
         const content = document.createElement('code');
         content.textContent = value === null ? 'nil' : JSON.stringify(value);
-        item.append(name, ' ', content);
+        content.classList.toggle('nil', value === null);
+        content.title = content.textContent;
+        item.append(name, content);
         groups.append(item);
       }
       row.detail.append(groups);
