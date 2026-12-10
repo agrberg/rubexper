@@ -1,3 +1,4 @@
+import { CAPTURE_COLORS } from './render/palette.ts';
 import { renderAddIcon, renderRemoveIcon } from './chrome.ts';
 import type { RowResult } from './match.ts';
 import { Runner, TIME_LIMIT_MS, type Outcome } from './runner.ts';
@@ -63,14 +64,19 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
     } else if ('matched' in outcome && outcome.matched) {
       const groups = document.createElement('ul');
       groups.className = 'groups';
-      for (const { label, value } of outcome.groups) {
+      for (const [index, { label, value }] of outcome.groups.entries()) {
         const item = document.createElement('li');
+        const color = CAPTURE_COLORS[index % CAPTURE_COLORS.length]!;
+        item.style.setProperty('--group-stroke', color.stroke);
+        item.style.setProperty('--group-caption', color.caption);
         const name = document.createElement('span');
         name.className = 'group-label';
         name.textContent = label;
         const content = document.createElement('code');
         content.textContent = value === null ? 'nil' : JSON.stringify(value);
-        item.append(name, ' ', content);
+        content.classList.toggle('nil', value === null);
+        content.title = content.textContent;
+        item.append(name, content);
         groups.append(item);
       }
       row.detail.append(groups);

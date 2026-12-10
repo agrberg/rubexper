@@ -25,8 +25,9 @@ export function matchRow(regex: Regex, text: string): RowResult {
   const nameOf = new Map<number, string>();
   for (const [name, numbers] of Object.entries(regex.names)) for (const number of numbers) nameOf.set(number, name);
   const [start, end] = found.offsets[0]!;
+  const names = found.offsets.slice(1).map((_, index) => nameOf.get(index + 1) ?? String(index + 1));
   const groups = found.offsets.slice(1).map((span, index) => ({
-    label: nameOf.get(index + 1) ?? String(index + 1),
+    label: names.filter((name) => name === names[index]).length > 1 ? `${names[index]} #${index + 1}` : names[index]!,
     value: span ? text.slice(span[0], span[1]) : null,
   }));
   return { matched: true, start, end, groups };

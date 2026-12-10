@@ -66,6 +66,18 @@ describe('matchRow', () => {
     });
   });
 
+  it('adds the group number to a name that more than one group uses', () => {
+    expect(run('(?<x>a)|(?<x>b)', '', 'b')).toMatchObject({
+      groups: [
+        { label: 'x #1', value: null },
+        { label: 'x #2', value: 'b' },
+      ],
+    });
+    expect(run('(?<x>a)(?<y>b)', '', 'ab')).toMatchObject({
+      groups: [{ label: 'x' }, { label: 'y' }],
+    });
+  });
+
   it('shows an empty match as a zero-width span', () => {
     expect(run('x*', '', 'abc')).toEqual({ matched: true, start: 0, end: 0, groups: [] });
   });
