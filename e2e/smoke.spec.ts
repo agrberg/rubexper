@@ -1,0 +1,88 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Page } from '@playwright/test';
+
+const TEST_BOX_CHUNK = /\/tests-box-[\w-]+\.js$/;
+const ENGINE_WORKER = /\/engine\.worker-[\w-]+\.js$/;
+const ENGINE_WASM = /\.wasm$/;
+const NOTICES_PATH = fileURLToPath(new URL('../THIRD_PARTY_NOTICES.md', import.meta.resolve('ruby-onigmo-wasm')));
+
+function recordRequests(page: Page): string[] {
+  const paths: string[] = [];
+  page.on('request', (request) => paths.push(new URL(request.url()).pathname));
+  return paths;
+}
+
+const matching = (paths: string[], pattern: RegExp) => paths.filter((path) => pattern.test(path));
+
+async function openTestBox(page: Page): Promise<void> {
+  await page.getByText('Test strings', { exact: true }).click();
+}
+
+test('a page with only a pattern loads no test box, Worker or engine', async ({ page }) => {
+  const paths = recordRequests(page);
+  await page.goto('');
+  await page.locator('#source').fill('a+');
+  await expect(page.locator('#diagram svg')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+
+  expect(matching(paths, TEST_BOX_CHUNK)).toEqual([]);
+  expect(matching(paths, ENGINE_WORKER)).toEqual([]);
+  expect(matching(paths, ENGINE_WASM)).toEqual([]);
+  await expect(page.locator('#copy-link-strings')).toBeHidden();
+});
+
+test('the first open loads the test box and the real engine matches a string', async ({ page }) => {
+  const paths = recordRequests(page);
+  await page.goto('');
+  await page.locator('#source').fill('a');
+  await openTestBox(page);
+  await page.locator('#tests-body textarea').fill('a');
+
+  await expect(page.locator('#tests-body .status')).toHaveText('✓');
+  expect(matching(paths, TEST_BOX_CHUNK)).toHaveLength(1);
+  expect(matching(paths, ENGINE_WORKER)).not.toHaveLength(0);
+  expect(matching(paths, ENGINE_WASM)).not.toHaveLength(0);
+  await expect(page.locator('#copy-link-strings')).toBeVisible();
+});
+
+test('a row that runs past the time limit stops, and the page keeps working', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#source').fill(String.raw`(a+)+\1$`);
+  await openTestBox(page);
+  await page.locator('#tests-body textarea').fill(`${'a'.repeat(5000)}b`);
+  await expect(page.locator('#tests-body .status')).toHaveText('⏱', { timeout: 5000 });
+  await expect(page.locator('#tests-body .row-detail')).toHaveText('stopped after 1 s');
+
+  await page.locator('#source').fill('a');
+  await expect(page.locator('#tests-body .status')).toHaveText('✓');
+});
+
+test('a test box chunk that fails to load is fetched again on the next open', async ({ page }) => {
+  await page.route(TEST_BOX_CHUNK, (route) => route.abort());
+  await page.goto('');
+  await openTestBox(page);
+  await expect(page.locator('#tests-body')).toHaveText('The test box did not load. Reload the page to try again.');
+
+  await page.unroute(TEST_BOX_CHUNK);
+  await openTestBox(page);
+  await openTestBox(page);
+  await expect(page.locator('#tests-body textarea')).toBeVisible();
+});
+
+for (const pageName of ['', 'docs.html']) {
+  test(`${pageName || 'index.html'} serves its icons and the notices file under the /rubexper/ base`, async ({
+    page,
+  }) => {
+    await page.goto(pageName);
+    const hrefs = await page
+      .locator('link[rel~="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    expect(hrefs).toEqual(['/rubexper/favicon.svg', '/rubexper/favicon.png', '/rubexper/apple-touch-icon.png']);
+    for (const href of hrefs) expect((await page.request.get(href!)).status()).toBe(200);
+
+    const notices = await page.request.get('third-party-notices.txt');
+    expect(notices.headers()['content-type']).toContain('text/plain');
+    expect(await notices.body()).toEqual(readFileSync(NOTICES_PATH));
+  });
+}

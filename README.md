@@ -36,7 +36,7 @@ npm run build         # type-check and production build into dist/
 bundle install && bundle exec rspec   # conformance spec against regexp_parser
 ```
 
-CI runs `format:check`, `lint`, `test`, and `build`, plus `bundle exec rspec` in a second job. Every push to `main` deploys to GitHub Pages after the tests pass.
+CI runs `format:check`, `lint`, `test`, and `build`, plus `npm run e2e` and `bundle exec rspec` in their own jobs. Every push to `main` deploys to GitHub Pages after the tests pass.
 
 ## License
 

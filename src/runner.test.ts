@@ -65,6 +65,19 @@ describe('Runner', () => {
     expect(FakeWorker.instances[0]!.terminated).toBe(true);
   });
 
+  it('starts a new Worker and answers the next row after the engine failed to load', async () => {
+    const runner = new Runner();
+    const first = runner.run('a', '', 'a');
+    FakeWorker.instances[0]!.emit('failed');
+    expect(await first).toEqual({ error: 'The Ruby engine did not load.' });
+
+    const second = runner.run('a', '', 'a');
+    expect(FakeWorker.instances).toHaveLength(2);
+    const id = await started(FakeWorker.instances[1]!);
+    FakeWorker.instances[1]!.emit({ id, outcome: { matched: false } });
+    expect(await second).toEqual({ matched: false });
+  });
+
   it('reports an error when the Worker fails during a row', async () => {
     const runner = new Runner();
     const run = runner.run('a', '', 'a');

@@ -12,10 +12,13 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.13.2",
+    "jsdom": "^31.0.1",
     "oxlint": "^1.71.0",
     "prettier": "^3.9.5",
     "typescript": "~7.0.2",
