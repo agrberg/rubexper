@@ -187,7 +187,7 @@ input:focus {
   display: grid;
   gap: 12px;
 }
-.test-rows li {
+.test-rows > li {
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr) auto;
   gap: 4px 10px;
