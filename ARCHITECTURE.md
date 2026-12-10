@@ -6,7 +6,8 @@ rubexper turns a Ruby regex into an SVG railroad diagram. It has no server and n
 input (source + flags)
   → parser/parser.ts   recursive descent, throws RegexSyntaxError
   → AST (parser/ast.ts)
-  → render/layout.ts   AST → Box tree (width, height, rail position, SVG fragment)
+  → render/layout.ts   AST → Box tree, left to right (width, height, rail position, SVG fragment)
+  → render/layout-vertical.ts   the same AST → VBox tree, top to bottom
   → render/svg.ts      wraps the Box in <svg>, adds start and end circles and CSS
   → main.ts            inserts the SVG in the page
 ```
@@ -41,14 +42,15 @@ The shape must match `spec/support/normalize.rb`. If you change one, change the 
 
 - `Layout.seq` merges adjacent literals (`mergeLiterals`) and stacks boxes left to right.
 - `alternation`, `quantified`, `group`, `conditional`, and `set` handle one node kind each.
+- `render/layout-vertical.ts` draws the same nodes top to bottom: sequences run down, alternation branches sit side by side, a bypass runs down the left, and a loop runs down the right. A `VBox` has `cx` (the x position of the rail) in place of `mid`. The two layouts share the constants and the leaf drawing from `layout.ts`. A test checks that both layouts draw the same labels for every pattern in the conformance corpus.
 - `render/labels.ts` holds all user-visible text, such as "word character" or "start of line".
-- `render/svg.ts` holds the CSS and the outer `<svg>`. Colors and node classes (`literal`, `escape`, `class`, `anchor`, `charset`) live there.
+- `render/svg.ts` holds the CSS and the outer `<svg>`. `renderSvg(root, flags, vertical)` picks the layout. The default is left to right. Colors and node classes (`literal`, `escape`, `class`, `anchor`, `charset`) live there.
 
 Layout constants (`CHAR_W`, `ROW_H`, and others) are fixed numbers. Text width is an estimate (`CHAR_W` per character), so there is no font measurement.
 
 ## Page and URL
 
-`main.ts` builds the page with `innerHTML`, re-renders on every `input` event, and writes the hash with `history.replaceState`. A `hashchange` event reads the hash back. `url.ts` converts between the hash and `{ source, flags }`. It always encodes a `/source/flags` literal, so a pattern that looks like `/a/` stays unambiguous.
+`main.ts` builds the page with `innerHTML`, re-renders on every `input` event, draws top to bottom on screens up to 600 px wide (the toggle button flips it, and the choice lasts until reload), and writes the hash with `history.replaceState`. A `hashchange` event reads the hash back. `url.ts` converts between the hash and `{ source, flags }`. It always encodes a `/source/flags` literal, so a pattern that looks like `/a/` stays unambiguous.
 
 `examples.ts` lists the example patterns under the diagram. `example-html.ts` renders each one as a `<details>` block with a "Show diagram" link to its own hash, so the `hashchange` listener loads it. `examples.test.ts` parses every example, so a broken example fails CI. The Ruby conformance corpus also holds each example.
 

@@ -81,6 +81,47 @@ export function renderDownloadIcon(): string {
   return `<svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(DOWNLOAD_ICON)}"/></svg>`;
 }
 
+// prettier-ignore
+const EXPAND_ICON = [
+  '##...##',
+  '#.....#',
+  '.......',
+  '.......',
+  '.......',
+  '#.....#',
+  '##...##',
+];
+
+export function renderExpandIcon(): string {
+  return `<svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(EXPAND_ICON)}"/></svg>`;
+}
+
+// prettier-ignore
+const ACROSS_ICON = [
+  '.......',
+  '..#.#..',
+  '.#...#.',
+  '#######',
+  '.#...#.',
+  '..#.#..',
+  '.......',
+];
+
+// prettier-ignore
+const DOWN_ICON = [
+  '...#...',
+  '..###..',
+  '.#.#.#.',
+  '...#...',
+  '.#.#.#.',
+  '..###..',
+  '...#...',
+];
+
+export function renderOrientationIcon(vertical: boolean): string {
+  return `<svg viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(vertical ? ACROSS_ICON : DOWN_ICON)}"/></svg>`;
+}
+
 export function renderSourceButton(): string {
   return `<a class="source-button" href="${SOURCE_URL}" target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 13 5" aria-hidden="true" shape-rendering="crispEdges"><path d="${pixelPath(CODE_ICON)}"/></svg></a>`;
 }

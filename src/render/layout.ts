@@ -10,17 +10,17 @@ export interface Box {
   svg: string;
 }
 
-const CHAR_W = 7.2;
-const ROW_H = 24;
-const PAD = 10;
-const GAP = 14;
-const LABEL_H = 14;
-const CURVE = 10;
-const ARROW = 5;
-const FORK = 2 * CURVE;
+export const CHAR_W = 7.2;
+export const ROW_H = 24;
+export const PAD = 10;
+export const GAP = 14;
+export const LABEL_H = 14;
+export const CURVE = 10;
+export const ARROW = 5;
+export const FORK = 2 * CURVE;
 
-const textWidth = (text: string): number => Array.from(text).length * CHAR_W;
-const escapeXml = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`);
+export const textWidth = (text: string): number => Array.from(text).length * CHAR_W;
+export const escapeXml = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.codePointAt(0)};`);
 const at = (box: Box, x: number, y: number): string => `<g transform="translate(${x} ${y})">${box.svg}</g>`;
 const rail = (x1: number, x2: number, y: number): string =>
   x1 === x2 ? '' : `<path class="rail" d="M${x1} ${y}H${x2}"/>`;
@@ -181,12 +181,12 @@ class Layout {
   }
 }
 
-function containsNamedGroup(node: Node): boolean {
+export function containsNamedGroup(node: Node): boolean {
   if (node.k === 'group' && node.t === 'named') return true;
   return 'c' in node && node.c.some(containsNamedGroup);
 }
 
-function mergeLiterals(items: Node[]): Node[] {
+export function mergeLiterals(items: Node[]): Node[] {
   const merged: Node[] = [];
   for (const item of items) {
     const last = merged[merged.length - 1];
@@ -200,7 +200,7 @@ function emptyBox(): Box {
   return { w: 20, h: ROW_H, mid: ROW_H / 2, svg: rail(0, 20, ROW_H / 2) };
 }
 
-function leaf(label: string, cls: string): Box {
+export function leaf(label: string, cls: string): Box {
   const w = textWidth(label) + 2 * PAD;
   const svg = `<rect class="node ${cls}" width="${w}" height="${ROW_H}" rx="5"/>${text(label, w / 2, ROW_H / 2 + 4, `label ${cls}`)}`;
   return { w, h: ROW_H, mid: ROW_H / 2, svg };
@@ -217,7 +217,7 @@ function stack(items: Box[]): Box {
   return { w, h: y - 4, mid: (y - 4) / 2, svg };
 }
 
-const setFrameClass = (negated: boolean): string => (negated ? 'frame charset negated' : 'frame charset');
+export const setFrameClass = (negated: boolean): string => (negated ? 'frame charset negated' : 'frame charset');
 
 function framed(inner: Box, label: string, cls: string): Box {
   const w = Math.max(inner.w + 2 * PAD, textWidth(label) + 12);

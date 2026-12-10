@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import corpus from '../../spec/corpus.txt?raw';
+import corpusX from '../../spec/corpus_x.txt?raw';
 import { parse } from '../parser/parser.ts';
 import { renderSvg } from './svg.ts';
 
@@ -125,5 +127,52 @@ describe('renderSvg', () => {
       expect(svg).not.toContain('.loop {');
       expect(svg).not.toContain('<marker');
     });
+  });
+});
+
+describe('renderSvg top to bottom', () => {
+  const size = (svg: string) => /viewBox="0 0 (\S+) (\S+)"/.exec(svg)!.slice(1).map(Number) as [number, number];
+  const labels = (svg: string) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((match) => match[1]).sort();
+  const lines = (text: string) => text.split('\n').filter(Boolean);
+
+  it.each(PATTERNS)('draws %s', (source) => {
+    expect(renderSvg(parse(source), '', true)).toMatchSnapshot();
+  });
+
+  it('draws a long sequence taller than wide, where left to right draws it wider than tall', () => {
+    const source = '\\d\\w\\s\\d\\w\\s\\d\\w\\s';
+    const [acrossW, acrossH] = size(renderSvg(parse(source), '', false));
+    const [downW, downH] = size(renderSvg(parse(source), '', true));
+    expect(acrossW).toBeGreaterThan(acrossH);
+    expect(downH).toBeGreaterThan(downW);
+  });
+
+  it('keeps left to right as the default', () => {
+    expect(renderSvg(parse('a|b+'))).toBe(renderSvg(parse('a|b+'), '', false));
+    expect(renderSvg(parse('a|b+'))).not.toBe(renderSvg(parse('a|b+'), '', true));
+  });
+
+  it('draws every label that left to right draws, for every pattern in the conformance corpus', () => {
+    for (const [text, flags] of [
+      [corpus, ''],
+      [corpusX, 'x'],
+    ] as const) {
+      for (const source of lines(text)) {
+        const root = parse(source, flags);
+        expect(labels(renderSvg(root, flags, true)), source).toEqual(labels(renderSvg(root, flags, false)));
+      }
+    }
+  });
+
+  it('points a greedy loop right and a lazy bypass left', () => {
+    const RIGHT_ARROW = 'l-5 -5m5 5l-5 5';
+    const LEFT_ARROW = 'l5 -5m-5 5l5 5';
+    const greedy = renderSvg(parse('a+'), '', true);
+    expect(greedy).toContain(RIGHT_ARROW);
+    expect(greedy).not.toContain(LEFT_ARROW);
+    const lazy = renderSvg(parse('a*?'), '', true);
+    expect(lazy).toContain(LEFT_ARROW);
+    expect(lazy).not.toContain(RIGHT_ARROW);
+    expect(renderSvg(parse('a?'), '', true)).not.toMatch(/class="rail arrow"/);
   });
 });

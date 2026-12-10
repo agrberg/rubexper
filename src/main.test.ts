@@ -206,3 +206,97 @@ describe('address bar', () => {
     expect(location.hash).toBe(locationHash({ source: 'ab', flags: '' }));
   });
 });
+
+describe('diagram layout', () => {
+  const SEQUENCE = '\\d\\w\\s\\d\\w\\s\\d\\w\\s';
+  const dimensions = () => {
+    const svg = $<SVGElement>('#diagram svg');
+    return { width: Number(svg.getAttribute('width')), height: Number(svg.getAttribute('height')) };
+  };
+  const matchMedia = (matches: boolean) =>
+    Object.defineProperty(window, 'matchMedia', { value: () => ({ matches }), configurable: true });
+
+  afterEach(() => Reflect.deleteProperty(window, 'matchMedia'));
+
+  it('draws top to bottom on a narrow screen', async () => {
+    matchMedia(true);
+    await start();
+    type('#source', SEQUENCE);
+    expect(dimensions().height).toBeGreaterThan(dimensions().width);
+    expect($('#toggle-orientation').getAttribute('aria-label')).toBe('Draw left to right');
+  });
+
+  it('draws left to right on a wide screen', async () => {
+    matchMedia(false);
+    await start();
+    type('#source', SEQUENCE);
+    expect(dimensions().width).toBeGreaterThan(dimensions().height);
+    expect($('#toggle-orientation').getAttribute('aria-label')).toBe('Draw top to bottom');
+  });
+
+  it('draws left to right when the browser cannot report the screen width', async () => {
+    await start();
+    type('#source', SEQUENCE);
+    expect(dimensions().width).toBeGreaterThan(dimensions().height);
+  });
+
+  it('switches the layout with the toggle, then back', async () => {
+    matchMedia(false);
+    await start();
+    type('#source', SEQUENCE);
+    $<HTMLButtonElement>('#toggle-orientation').click();
+    expect(dimensions().height).toBeGreaterThan(dimensions().width);
+    expect($('#toggle-orientation').getAttribute('aria-label')).toBe('Draw left to right');
+    $<HTMLButtonElement>('#toggle-orientation').click();
+    expect(dimensions().width).toBeGreaterThan(dimensions().height);
+  });
+
+  it('keeps the chosen layout while the pattern changes', async () => {
+    matchMedia(false);
+    await start();
+    type('#source', SEQUENCE);
+    $<HTMLButtonElement>('#toggle-orientation').click();
+    type('#source', `${SEQUENCE}\\d`);
+    expect(dimensions().height).toBeGreaterThan(dimensions().width);
+  });
+
+  it('shows the buttons only while a diagram is drawn', async () => {
+    await start();
+    expect($<HTMLElement>('#diagram-frame').hidden).toBe(true);
+    type('#source', 'a');
+    expect($<HTMLElement>('#diagram-frame').hidden).toBe(false);
+    type('#source', 'a(');
+    expect($<HTMLElement>('#diagram-frame').hidden).toBe(true);
+    type('#source', '');
+    expect($<HTMLElement>('#diagram-frame').hidden).toBe(true);
+  });
+
+  describe('view full size', () => {
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:full');
+    const revokeObjectURL = vi.fn();
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+
+    beforeEach(() => {
+      createObjectURL.mockClear();
+      revokeObjectURL.mockClear();
+      open.mockClear();
+      Object.assign(URL, { createObjectURL, revokeObjectURL });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(URL, 'createObjectURL');
+      Reflect.deleteProperty(URL, 'revokeObjectURL');
+    });
+
+    it('opens the drawn SVG in a new tab, then frees it a minute later', async () => {
+      await start();
+      type('#source', 'a');
+      $<HTMLButtonElement>('#view-full').click();
+      expect(createObjectURL.mock.calls[0]![0].type).toBe('image/svg+xml');
+      expect(open).toHaveBeenCalledWith('blob:full', '_blank');
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:full');
+    });
+  });
+});

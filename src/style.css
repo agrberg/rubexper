@@ -479,7 +479,7 @@ details p {
 
 @media (max-width: 600px) {
   :root {
-    --page-pad: 16px;
+    --page-pad: 12px;
   }
   header,
   #workspace {
@@ -501,5 +501,57 @@ details p {
   }
   .source-button svg {
     width: 26px;
+  }
+}
+
+#diagram-frame {
+  position: relative;
+  margin-top: 20px;
+}
+#diagram-frame #diagram {
+  margin-top: 0;
+}
+#diagram {
+  mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+}
+#diagram[data-at-start] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+}
+#diagram[data-at-end] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 20px), transparent);
+}
+#diagram[data-at-start][data-at-end] {
+  mask-image: none;
+}
+#view-full,
+#toggle-orientation {
+  position: absolute;
+  top: 6px;
+  min-height: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  box-shadow: none;
+}
+#view-full {
+  display: none;
+  left: 6px;
+}
+#toggle-orientation {
+  right: 6px;
+}
+#view-full svg,
+#toggle-orientation svg {
+  width: 16px;
+  fill: var(--night-void);
+}
+@media (max-width: 600px) {
+  #diagram svg {
+    width: min(calc(var(--w) * 1px), max(100%, calc(var(--w) * 0.6px)));
+    height: auto;
+  }
+  #view-full {
+    display: inline-flex;
   }
 }
