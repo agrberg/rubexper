@@ -76,6 +76,13 @@ let testBox: Promise<TestBox | undefined> | undefined;
 const ADDRESS_BAR_DELAY_MS = 250;
 const FULL_SIZE_URL_LIFETIME_MS = 60_000;
 
+// A bare SVG tab has no <head> for a viewport tag, so iOS Safari lays it out 980px wide and shrinks it to fit the screen.
+// A vertical diagram is about as wide as a phone, so it fits the width. A horizontal one is far wider, so it keeps its size to stay readable and the reader pans.
+const fullSizePage = (svg: string, fitWidth: boolean) =>
+  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
+  `<title>Regex diagram</title>` +
+  `<style>body{margin:0;background:${PALETTE.night.page}}svg{display:block${fitWidth ? ';width:100%;height:auto' : ''}}</style>${svg}`;
+
 function currentInput(): RegexInput {
   return { source: sourceInput.value, flags: flagsInput.value.replace(/[^mixnu]/g, '') };
 }
@@ -216,7 +223,7 @@ syncOrientationButton();
 
 app.querySelector('#view-full')!.addEventListener('click', () => {
   if (!currentSvg) return;
-  const url = URL.createObjectURL(new Blob([currentSvg], { type: 'image/svg+xml' }));
+  const url = URL.createObjectURL(new Blob([fullSizePage(currentSvg, vertical)], { type: 'text/html' }));
   window.open(url, '_blank');
   setTimeout(() => URL.revokeObjectURL(url), FULL_SIZE_URL_LIFETIME_MS);
 });

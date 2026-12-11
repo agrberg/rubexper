@@ -289,14 +289,31 @@ describe('diagram layout', () => {
     });
 
     it('opens the drawn SVG in a new tab, then frees it a minute later', async () => {
+      matchMedia(true);
       await start();
       type('#source', 'a');
       $<HTMLButtonElement>('#view-full').click();
-      expect(createObjectURL.mock.calls[0]![0].type).toBe('image/svg+xml');
+      const blob = createObjectURL.mock.calls[0]![0];
+      expect(blob.type).toBe('text/html');
+      const page = await blob.text();
+      expect(page).toContain('<meta charset="utf-8">');
+      expect(page).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
+      expect(page).toContain('<svg');
+      expect(page).toContain('width:100%');
       expect(open).toHaveBeenCalledWith('blob:full', '_blank');
       expect(revokeObjectURL).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(60_000);
       expect(revokeObjectURL).toHaveBeenCalledWith('blob:full');
+    });
+
+    it('keeps a left-to-right diagram at its own size so the text stays readable', async () => {
+      matchMedia(false);
+      await start();
+      type('#source', SEQUENCE);
+      $<HTMLButtonElement>('#view-full').click();
+      const page = await createObjectURL.mock.calls[0]![0].text();
+      expect(page).toContain('<svg');
+      expect(page).not.toContain('width:100%');
     });
   });
 });
