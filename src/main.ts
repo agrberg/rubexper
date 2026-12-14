@@ -21,6 +21,7 @@ applyPalette();
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   ${renderHeader('home')}
+  <main>
   <section id="workspace">
   <form id="form">
     <span class="slash">/</span>
@@ -55,6 +56,7 @@ app.innerHTML = `
       <ul></ul>
     </details>
   </section>
+  </main>
   ${renderFooter()}
 `;
 
