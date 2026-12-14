@@ -293,7 +293,7 @@ input:focus {
   white-space: nowrap;
 }
 .row-detail .groups code.nil {
-  color: var(--cyan-deep);
+  color: var(--cyan-base);
   font-style: italic;
 }
 .row-detail .groups code {
