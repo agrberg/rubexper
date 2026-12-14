@@ -31,7 +31,7 @@ app.innerHTML = `
   </form>
   <div id="error" role="alert" hidden></div>
   <div id="diagram-frame" hidden>
-    <div id="diagram" aria-live="polite"></div>
+    <div id="diagram" role="region" aria-label="Regex diagram" aria-live="polite"></div>
     <button type="button" id="view-full" aria-label="View full size" title="View full size">${renderExpandIcon()}</button>
     <button type="button" id="toggle-orientation"></button>
   </div>

@@ -514,6 +514,11 @@ details p {
 #diagram {
   mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
 }
+#diagram:focus-visible {
+  outline: 3px solid var(--cyan-pale);
+  outline-offset: -5px;
+  border-radius: 8px;
+}
 #diagram[data-at-start] {
   mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
 }
