@@ -24,7 +24,7 @@ function renderConstruct(construct: Construct): string {
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   ${renderHeader('docs')}
-  <main>
+  <main class="docs">
     <p class="tagline">A regex diagram is worth <code>/${escapeHtml(JOKE.source)}/</code></p>
     ${diagram(JOKE)}
     <section>

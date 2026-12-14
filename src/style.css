@@ -293,7 +293,7 @@ input:focus {
   white-space: nowrap;
 }
 .row-detail .groups code.nil {
-  color: var(--cyan-deep);
+  color: var(--cyan-base);
   font-style: italic;
 }
 .row-detail .groups code {
@@ -441,15 +441,15 @@ summary:focus-visible {
   border: 2px solid var(--cyan-base);
   border-radius: 8px;
 }
-main section {
+main.docs section {
   margin-top: 40px;
 }
-main h2 {
+main.docs h2 {
   margin: 0 0 12px;
   font-size: 2rem;
   letter-spacing: -0.025em;
 }
-main section p {
+main.docs section p {
   line-height: 1.5;
 }
 .constructs {
