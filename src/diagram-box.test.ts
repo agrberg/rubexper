@@ -65,6 +65,18 @@ describe('watchDiagramBox', () => {
     expect(edges(element)).toEqual([false, true]);
   });
 
+  it('makes the box a keyboard tab stop only while the content overflows', () => {
+    const element = box({ clientWidth: 100, scrollWidth: 300 });
+    const refresh = watchDiagramBox(element);
+    expect(element.getAttribute('tabindex')).toBe('0');
+    setGeometry(element, { clientWidth: 300 });
+    refresh();
+    expect(element.hasAttribute('tabindex')).toBe(false);
+    setGeometry(element, { clientWidth: 100 });
+    refresh();
+    expect(element.getAttribute('tabindex')).toBe('0');
+  });
+
   it('gives the diagram width to CSS and tolerates an empty box', () => {
     const element = box();
     watchDiagramBox(element);
