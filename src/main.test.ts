@@ -473,6 +473,31 @@ describe('caret link', () => {
     expect(hiddenWhenMeasured).not.toContain(true);
   });
 
+  const spoken = () => $('#caret-box').textContent;
+
+  it('says what the box under the caret does, for a screen reader', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(2);
+    expect(spoken()).toBe('1 or more times');
+    placeCaret(3);
+    expect(spoken()).toBe('the character “c”');
+    expect($('#caret-box').getAttribute('role')).toBe('status');
+  });
+
+  it('says nothing for a hover, for a caret in no box, or after the input loses focus', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(2);
+    $('#diagram [data-src="3-4"]').dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(spoken()).toBe('1 or more times');
+    placeCaret(1, 3);
+    expect(spoken()).toBe('');
+    placeCaret(2);
+    $('#source').dispatchEvent(new FocusEvent('blur'));
+    expect(spoken()).toBe('');
+  });
+
   it('goes back to the box under the caret when the pointer moves to the background of the diagram', async () => {
     await start();
     type('#source', 'ab+c');

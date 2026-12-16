@@ -2,6 +2,7 @@
  * Links the boxes of the diagram, and their lines in the panel of explanations, to their characters in the pattern input.
  * A box that the pointer is over, a box that a tap pinned, or the box under the caret gets the class `hot`, and so does its line.
  * Its characters get a mark in the mirror behind the input.
+ * The box under the caret also gets its explanation in `note`, a live region that a screen reader announces.
  * Returns a function that lights the box under the caret, or none. Call it after the diagram changes.
  */
 export function linkSource(
@@ -10,6 +11,7 @@ export function linkSource(
   mirror: HTMLElement,
   diagram: HTMLElement,
   panel: HTMLElement,
+  note: HTMLElement,
 ) {
   let hot: Element | null = null;
   let hotLine: Element | null = null;
@@ -103,7 +105,13 @@ export function linkSource(
     const box = boxUnderCaret();
     const moved = box !== hot;
     show(box);
+    speak(box);
     if (box && moved) scrollBoxIntoView(box);
+  }
+
+  function speak(box: Element | null): void {
+    const text = box?.querySelector(':scope > title')?.textContent ?? '';
+    if (note.textContent !== text) note.textContent = text;
   }
 
   // A box that is wider than the view lines up its start at the left edge, so that its opening character stays in view.
@@ -144,7 +152,10 @@ export function linkSource(
   });
   input.addEventListener('keyup', followCaret);
   input.addEventListener('focus', followCaret);
-  input.addEventListener('blur', () => show(null));
+  input.addEventListener('blur', () => {
+    show(null);
+    speak(null);
+  });
   input.addEventListener('scroll', () => (mirror.scrollLeft = input.scrollLeft));
 
   return followCaret;

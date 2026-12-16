@@ -343,6 +343,19 @@ test('a key that leaves the caret in its box does not pan the diagram back to it
   expect(await scrollLeft()).toBe(0);
 });
 
+test('the caret note is not written again while its text stays the same', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  await source.fill('abcd');
+  const note = page.locator('#caret-box');
+  await expect(note).not.toHaveText('');
+  const written = await note.evaluateHandle((element) => element.firstChild!);
+
+  await source.press('ArrowLeft');
+  await expect(page.locator('#diagram .hot')).toHaveAttribute('data-src', '0-4');
+  expect(await written.evaluate((text) => text.isConnected)).toBe(true);
+});
+
 test('a line of the explanation lights its box and its characters', async ({ page }) => {
   await page.goto('');
   await page.locator('#source').fill(String.raw`(?<year>\d{4})-\h+`);

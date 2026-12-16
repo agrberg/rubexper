@@ -35,6 +35,7 @@ app.innerHTML = `
     <input id="flags" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
   </form>
   <div id="error" role="alert" hidden></div>
+  <div id="caret-box" class="visually-hidden" role="status"></div>
   <div id="diagram-frame" hidden>
     <div id="diagram" role="region" aria-label="Regex diagram" aria-live="polite"></div>
     <button type="button" id="view-full" aria-label="View full size" title="View full size">${renderExpandIcon()}</button>
@@ -83,6 +84,7 @@ const followCaret = linkSource(
   app.querySelector<HTMLElement>('.source-mirror')!,
   diagram,
   explanation,
+  app.querySelector<HTMLElement>('#caret-box')!,
 );
 explanation.addEventListener('toggle', fillPanel);
 const PHONE_WIDTH = '(max-width: 600px)';
