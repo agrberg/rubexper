@@ -164,6 +164,7 @@ input:focus {
 .source-mirror mark {
   border-radius: 2px;
   background: color-mix(in srgb, var(--cyan-base) 25%, transparent);
+  box-shadow: inset 0 -2px 0 var(--cyan-base);
   color: transparent;
 }
 #source {
@@ -237,6 +238,7 @@ input:focus {
 }
 #explanation li.hot > .row {
   background: color-mix(in srgb, var(--cyan-base) 25%, transparent);
+  box-shadow: inset 3px 0 0 var(--cyan-base);
 }
 #tests {
   margin-top: 20px;

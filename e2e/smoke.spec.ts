@@ -249,6 +249,22 @@ test('a line of the explanation pans a wide diagram to its box', async ({ page }
   expect(hot!.x + hot!.width).toBeLessThanOrEqual(view!.x + view!.width);
 });
 
+// Cyan base on the page and on the panel measures 7.55:1 and 6.18:1. The pale fill alone measures 1.58:1, so each mark also draws a bar of cyan base.
+const CYAN_BASE = /rgb\(0, 184, 219\)/;
+
+test('the mark in the input and the lit line of the explanation draw a bar, so they do not rely on a pale fill', async ({
+  page,
+}) => {
+  await page.goto('');
+  await page.locator('#source').fill('ab+c');
+  await page.getByText('Explanation', { exact: true }).click();
+  await page.locator('#diagram [data-src="2-3"]').hover();
+
+  await expect(page.locator('.source-mirror mark')).toHaveCSS('box-shadow', CYAN_BASE);
+  await expect(page.locator('#explanation li.hot > .row')).toHaveCSS('box-shadow', CYAN_BASE);
+  await expect(page.locator('#explanation li:not(.hot) > .row').first()).toHaveCSS('box-shadow', 'none');
+});
+
 // macOS moves a caret to the ends of a line with Command and an arrow, and Home and End scroll the page there.
 const START_KEY = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';
 const END_KEY = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End';
