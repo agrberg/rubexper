@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Node } from '../parser/ast.ts';
 import { parse } from '../parser/parser.ts';
-import { explain } from './explain.ts';
+import { explain, usesUnicodeOption } from './explain.ts';
 import { captureNumbers } from './layout.ts';
 
 function nodes(source: string, flags = ''): { node: Node; numbers: Map<Node, number> }[] {
@@ -26,8 +26,8 @@ describe('explain', () => {
   it.each([
     ['\\h', 'cls', 'hex digit: 0-9, a-f, A-F'],
     ['\\H', 'cls', 'non-hex digit: any character that \\h does not match'],
-    ['\\d', 'cls', 'digit: 0-9, or any Unicode digit after (?u)'],
-    ['\\w', 'cls', 'word character: a-z, A-Z, 0-9, _, or any Unicode word character after (?u)'],
+    ['\\d', 'cls', 'digit: 0-9'],
+    ['\\w', 'cls', 'word character: a-z, A-Z, 0-9, _'],
     ['\\W', 'cls', 'non-word character: any character that \\w does not match'],
     ['\\D', 'cls', 'non-digit: any character that \\d does not match'],
     ['\\S', 'cls', 'non-whitespace: any character that \\s does not match'],
@@ -131,5 +131,34 @@ describe('explain', () => {
   it('shows the source of a node that has no wording, and invents no meaning', () => {
     expect(explain({ k: 'cls', s: '\\Q' }, null)).toBe('\\Q');
     expect(explain({ k: 'anchor', s: '\\Q' }, null)).toBe('\\Q');
+  });
+});
+
+describe('the (?u) option in an explanation', () => {
+  it.each([
+    [String.raw`\d`, 'digit: 0-9, or any Unicode digit while (?u) is on'],
+    [String.raw`\w`, 'word character: a-z, A-Z, 0-9, _, or any Unicode word character while (?u) is on'],
+    [
+      String.raw`\s`,
+      'whitespace: space, tab, newline, carriage return, form feed, vertical tab, or any Unicode space while (?u) is on',
+    ],
+  ])('adds the Unicode note to %s only when asked', (source, expected) => {
+    const [node] = parse(source).c;
+    expect(explain(node!, null, true)).toBe(expected);
+    expect(expected.startsWith(explain(node!, null, false))).toBe(true);
+    expect(explain(node!, null, false)).not.toContain('Unicode');
+  });
+
+  it('adds no note to a class that the option does not change', () => {
+    const [node] = parse(String.raw`\h`).c;
+    expect(explain(node!, null, true)).toBe(explain(node!, null, false));
+  });
+
+  it.each([['(?u)\\d'], ['(?u:a)'], ['(?iu)a'], ['a(?i:(?u:b))']])('finds the option in %s', (source) => {
+    expect(usesUnicodeOption(parse(source))).toBe(true);
+  });
+
+  it.each([['\\d'], ['(?i)a'], ['(?i-m:a)'], ['u'], ['(?:u)'], ['[(?u)]']])('finds no option in %s', (source) => {
+    expect(usesUnicodeOption(parse(source))).toBe(false);
   });
 });

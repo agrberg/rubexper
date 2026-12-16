@@ -1,6 +1,6 @@
 import type { Node, Seq } from '../parser/ast.ts';
 import { spanOf, type Span } from '../parser/parser.ts';
-import { explain } from './explain.ts';
+import { explain, usesUnicodeOption } from './explain.ts';
 import { captureIndex } from './palette.ts';
 import { conditionLabel, groupLabel, leafLabel, quantifierLabel } from './labels.ts';
 
@@ -42,9 +42,11 @@ const text = (label: string, x: number, y: number, cls: string): string =>
 
 class Layout {
   private readonly captureNumber: Map<Node, number>;
+  private readonly unicode: boolean;
 
   constructor(root: Seq) {
     this.captureNumber = captureNumbers(root);
+    this.unicode = usesUnicodeOption(root);
   }
 
   seq(items: Node[]): Box {
@@ -65,7 +67,7 @@ class Layout {
 
   private node(node: Node): Box {
     const box = this.draw(node);
-    return { ...box, svg: sourceGroup(node, box.svg, this.captureNumber.get(node) ?? null) };
+    return { ...box, svg: sourceGroup(node, box.svg, this.captureNumber.get(node) ?? null, this.unicode) };
   }
 
   private draw(node: Node): Box {
@@ -225,10 +227,10 @@ const DRAWS_NO_BOX = (node: Node): boolean =>
   node.k === 'seq' || node.k === 'comment' || (node.k === 'cond' && node.t === 'condition');
 
 /** Tags the drawing of `node` with the characters of the pattern that it came from, and with a title that explains it. */
-export function sourceGroup(node: Node, svg: string, captureNumber: number | null): string {
+export function sourceGroup(node: Node, svg: string, captureNumber: number | null, unicode: boolean): string {
   const span = DRAWS_NO_BOX(node) ? undefined : rangeOf(node);
   if (!span) return svg;
-  return `<g data-src="${span[0]}-${span[1]}"><title>${escapeXml(explain(node, captureNumber))}</title>${svg}</g>`;
+  return `<g data-src="${span[0]}-${span[1]}"><title>${escapeXml(explain(node, captureNumber, unicode))}</title>${svg}</g>`;
 }
 
 function emptyBox(): Box {

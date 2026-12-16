@@ -237,6 +237,15 @@ describe('titles on boxes', () => {
     );
   });
 
+  it('mentions Unicode in the title of a class only when the pattern turns on (?u), in both layouts', () => {
+    for (const vertical of [false, true]) {
+      expect(titles(renderSvg(parse('\\d'), '', vertical))).toEqual(['digit: 0-9']);
+      expect(titles(renderSvg(parse('(?u)\\d'), '', vertical))).toContain(
+        'digit: 0-9, or any Unicode digit while (?u) is on',
+      );
+    }
+  });
+
   it('escapes markup in a title', () => {
     expect(titles(renderSvg(parse('a<b&c')))).toEqual(['the text “a&#60;b&#38;c”']);
   });

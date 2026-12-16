@@ -135,11 +135,11 @@ export function conditionLabel(subject: string): string {
 
 const CLASS_DETAILS: Readonly<Record<string, string>> = {
   '.': 'all but a newline, unless the m flag is on',
-  '\\d': '0-9, or any Unicode digit after (?u)',
+  '\\d': '0-9',
   '\\D': 'any character that \\d does not match',
-  '\\w': 'a-z, A-Z, 0-9, _, or any Unicode word character after (?u)',
+  '\\w': 'a-z, A-Z, 0-9, _',
   '\\W': 'any character that \\w does not match',
-  '\\s': 'space, tab, newline, carriage return, form feed, vertical tab, or any Unicode space after (?u)',
+  '\\s': 'space, tab, newline, carriage return, form feed, vertical tab',
   '\\S': 'any character that \\s does not match',
   '\\h': '0-9, a-f, A-F',
   '\\H': 'any character that \\h does not match',
@@ -147,8 +147,19 @@ const CLASS_DETAILS: Readonly<Record<string, string>> = {
   '\\X': 'one character as a reader sees it, with its combining marks',
 };
 
-/** What a character class matches, or undefined for a class with no wording. */
-export const classDetail = (source: string): string | undefined => CLASS_DETAILS[source];
+// The (?u) option widens these three classes beyond ASCII.
+const UNICODE_DETAILS: Readonly<Record<string, string>> = {
+  '\\d': 'any Unicode digit',
+  '\\w': 'any Unicode word character',
+  '\\s': 'any Unicode space',
+};
+
+/** What a character class matches, or undefined for a class with no wording. `unicode` adds what (?u) widens it to. */
+export function classDetail(source: string, unicode: boolean): string | undefined {
+  const detail = CLASS_DETAILS[source];
+  const wider = UNICODE_DETAILS[source];
+  return unicode && detail && wider ? `${detail}, or ${wider} while (?u) is on` : detail;
+}
 
 const GROUP_DETAILS: Readonly<Record<string, string>> = {
   capture: 'captures the text that it matches',

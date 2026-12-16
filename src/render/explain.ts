@@ -16,9 +16,10 @@ const withDetail = (label: string, detail: string | undefined): string => (detai
 /**
  * One plain-English line for a node, built from the wording in `labels.ts`.
  * `captureNumber` is the number of a group that captures, from `captureNumbers`.
+ * `unicode` is true when the pattern turns on the (?u) option somewhere, from `usesUnicodeOption`.
  * A sequence gets an empty line. A node with no wording gets its own source text.
  */
-export function explain(node: Node, captureNumber: number | null): string {
+export function explain(node: Node, captureNumber: number | null, unicode = false): string {
   switch (node.k) {
     case 'seq':
       return '';
@@ -30,7 +31,7 @@ export function explain(node: Node, captureNumber: number | null): string {
       return label.startsWith('“') ? `the character ${label}` : label;
     }
     case 'cls':
-      return withDetail(leafLabel(node), classDetail(node.s));
+      return withDetail(leafLabel(node), classDetail(node.s, unicode));
     case 'anchor':
     case 'ref':
       return leafLabel(node);
@@ -83,4 +84,10 @@ function conditionalLine(node: Extract<Node, { k: 'cond'; t: 'open' }>): string 
   const subject = condition!.k === 'cond' && condition!.t === 'condition' ? condition!.s : '';
   const otherwise = node.c.length > 2 ? 'the “else” branch' : 'continue, and consume no characters';
   return `${conditionLabel(subject)}: match the “then” branch, otherwise ${otherwise}`;
+}
+
+export function usesUnicodeOption(node: Node): boolean {
+  if (node.k === 'group' && (node.t === 'options' || node.t === 'options_switch') && /^\(\?[a-z]*u/.test(node.s))
+    return true;
+  return 'c' in node && node.c.some(usesUnicodeOption);
 }

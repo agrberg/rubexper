@@ -1,4 +1,5 @@
 import type { Node, Seq } from '../parser/ast.ts';
+import { usesUnicodeOption } from './explain.ts';
 import { conditionLabel, groupLabel, leafLabel, quantifierLabel } from './labels.ts';
 import {
   ARROW,
@@ -45,9 +46,11 @@ const haloCaption = (label: string, x: number, y: number, cls: string): string =
 
 class VLayout {
   private readonly captureNumber: Map<Node, number>;
+  private readonly unicode: boolean;
 
   constructor(root: Seq) {
     this.captureNumber = captureNumbers(root);
+    this.unicode = usesUnicodeOption(root);
   }
 
   seq(items: Node[]): VBox {
@@ -70,7 +73,7 @@ class VLayout {
 
   private node(node: Node): VBox {
     const box = this.draw(node);
-    return { ...box, svg: sourceGroup(node, box.svg, this.captureNumber.get(node) ?? null) };
+    return { ...box, svg: sourceGroup(node, box.svg, this.captureNumber.get(node) ?? null, this.unicode) };
   }
 
   private draw(node: Node): VBox {
