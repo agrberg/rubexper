@@ -206,14 +206,17 @@ input:focus {
   display: grid;
   gap: 2px;
 }
-#explanation li {
+#explanation ol ol {
+  margin: 2px 0 0 20px;
+}
+#explanation .row {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  padding: 3px 8px 3px calc(8px + var(--depth) * 20px);
+  padding: 3px 8px;
   border-radius: 6px;
 }
-#explanation li code {
+#explanation .row code {
   flex: none;
   max-width: 40%;
   overflow: hidden;
@@ -221,7 +224,7 @@ input:focus {
   white-space: nowrap;
   color: var(--cyan-bright);
 }
-#explanation li.hot {
+#explanation li.hot > .row {
   background: color-mix(in srgb, var(--cyan-base) 25%, transparent);
 }
 #tests {

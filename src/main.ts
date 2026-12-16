@@ -42,7 +42,7 @@ app.innerHTML = `
   </div>
   <details id="explanation" hidden>
     <summary>Explanation</summary>
-    <ol></ol>
+    <ol role="list"></ol>
   </details>
   <details id="tests">
     <summary>Test strings</summary>

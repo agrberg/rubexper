@@ -532,24 +532,42 @@ describe('explanation panel', () => {
     expect(lines()[2]!.querySelector('code')!.textContent).toBe('+');
   });
 
-  it('indents a line by the number of boxes around it', async () => {
+  const depth = (line: Element) => {
+    let count = 0;
+    for (let up = line.parentElement?.closest('li'); up; up = up.parentElement?.closest('li')) count++;
+    return count;
+  };
+
+  it('puts the lines of the boxes inside a box in a list of their own, which a screen reader announces', async () => {
     await start();
     type('#source', '(a+)');
-    expect(lines().map((line) => line.style.getPropertyValue('--depth'))).toEqual(['0', '1', '2']);
+    expect(lines().map(depth)).toEqual([0, 1, 2]);
+    const lists = [...document.querySelectorAll('#explanation ol')];
+    expect(lists).toHaveLength(3);
+    expect(lists.map((list) => list.getAttribute('role'))).toEqual(['list', 'list', 'list']);
+    expect(lines()[0]!.querySelector(':scope > ol > li')).toBe(lines()[1]);
+  });
+
+  it('lights only the row of a line, and not the lines inside it', async () => {
+    await start();
+    type('#source', '(a+)');
+    fire(lines()[0]!, 'pointerover');
+    expect(lines()[0]!.classList.contains('hot')).toBe(true);
+    expect(lines()[1]!.classList.contains('hot')).toBe(false);
+    expect(lines()[0]!.querySelector(':scope > .row code')!.textContent).toBe('(a+)');
   });
 
   it('lists an atom, then the contents of a group, then its quantifiers, so that a quantifier does not read as part of the contents', async () => {
     await start();
     type('#source', 'a{2,3}+');
-    expect(lines().map((line) => `${line.dataset.src}@${line.style.getPropertyValue('--depth')}`)).toEqual([
-      '0-1@0',
-      '1-6@1',
-      '6-7@1',
-    ]);
+    expect(lines().map((line) => `${line.dataset.src}@${depth(line)}`)).toEqual(['0-1@0', '1-6@1', '6-7@1']);
     type('#source', '(?:ab)+c');
-    expect(
-      lines().map((line) => `${line.querySelector('code')!.textContent}@${line.style.getPropertyValue('--depth')}`),
-    ).toEqual(['(?:ab)@0', 'ab@1', '+@1', 'c@0']);
+    expect(lines().map((line) => `${line.querySelector('code')!.textContent}@${depth(line)}`)).toEqual([
+      '(?:ab)@0',
+      'ab@1',
+      '+@1',
+      'c@0',
+    ]);
   });
 
   it('shows the source as text, and gives a comment no line', async () => {
