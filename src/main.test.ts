@@ -327,22 +327,22 @@ describe('hover link', () => {
   it('marks the characters of the box under the pointer, and clears them when the pointer leaves', async () => {
     await start();
     type('#source', 'ab+c');
-    fire(box('1-3'), 'pointerover');
-    expect(marked()).toBe('b+');
-    expect(box('1-3').classList.contains('hot')).toBe(true);
+    fire(box('2-3'), 'pointerover');
+    expect(marked()).toBe('+');
+    expect(box('2-3').classList.contains('hot')).toBe(true);
 
     fire($('#diagram'), 'pointerleave');
     expect(marked()).toBeNull();
-    expect(box('1-3').classList.contains('hot')).toBe(false);
+    expect(box('2-3').classList.contains('hot')).toBe(false);
   });
 
   it('moves the mark from one box to the next', async () => {
     await start();
     type('#source', 'ab+c');
-    fire(box('1-3'), 'pointerover');
+    fire(box('2-3'), 'pointerover');
     fire(box('3-4'), 'pointerover');
     expect(marked()).toBe('c');
-    expect(box('1-3').classList.contains('hot')).toBe(false);
+    expect(box('2-3').classList.contains('hot')).toBe(false);
   });
 
   it('marks nothing for a pointer over the background of the diagram', async () => {
@@ -416,14 +416,14 @@ describe('caret link', () => {
     expect(hotBoxes()).toEqual(['3-4']);
   });
 
-  it('lights the innermost box that holds the selection', async () => {
+  it('lights the box that holds the selection, and none when no single box holds it', async () => {
     await start();
     type('#source', 'ab+c');
     placeCaret(2);
-    expect(hotBoxes()).toEqual(['1-3']);
+    expect(hotBoxes()).toEqual(['2-3']);
+    placeCaret(1, 2);
+    expect(hotBoxes()).toEqual(['1-2']);
     placeCaret(1, 3);
-    expect(hotBoxes()).toEqual(['1-3']);
-    placeCaret(0, 4);
     expect(hotBoxes()).toEqual([]);
     expect(marked()).toBeNull();
   });
@@ -527,15 +527,29 @@ describe('explanation panel', () => {
   it('lists a line for each drawn box in pattern order, with the source and the explanation', async () => {
     await start();
     type('#source', 'ab+c');
-    expect(lines().map((line) => line.dataset.src)).toEqual(['0-1', '1-3', '1-2', '3-4']);
-    expect(lines()[1]!.textContent).toBe('b+ 1 or more times');
-    expect(lines()[1]!.querySelector('code')!.textContent).toBe('b+');
+    expect(lines().map((line) => line.dataset.src)).toEqual(['0-1', '1-2', '2-3', '3-4']);
+    expect(lines()[2]!.textContent).toBe('+ 1 or more times');
+    expect(lines()[2]!.querySelector('code')!.textContent).toBe('+');
   });
 
   it('indents a line by the number of boxes around it', async () => {
     await start();
     type('#source', '(a+)');
     expect(lines().map((line) => line.style.getPropertyValue('--depth'))).toEqual(['0', '1', '2']);
+  });
+
+  it('lists an atom, then the contents of a group, then its quantifiers, so that a quantifier does not read as part of the contents', async () => {
+    await start();
+    type('#source', 'a{2,3}+');
+    expect(lines().map((line) => `${line.dataset.src}@${line.style.getPropertyValue('--depth')}`)).toEqual([
+      '0-1@0',
+      '1-6@1',
+      '6-7@1',
+    ]);
+    type('#source', '(?:ab)+c');
+    expect(
+      lines().map((line) => `${line.querySelector('code')!.textContent}@${line.style.getPropertyValue('--depth')}`),
+    ).toEqual(['(?:ab)@0', 'ab@1', '+@1', 'c@0']);
   });
 
   it('shows the source as text, and gives a comment no line', async () => {
@@ -560,9 +574,9 @@ describe('explanation panel', () => {
   it('lights the box and the characters of a line under the pointer', async () => {
     await start();
     type('#source', 'ab+c');
-    fire(lines()[1]!, 'pointerover');
-    expect(hot().sort()).toEqual(['G:1-3', 'LI:1-3']);
-    expect(document.querySelector('.source-mirror mark')!.textContent).toBe('b+');
+    fire(lines()[2]!, 'pointerover');
+    expect(hot().sort()).toEqual(['G:2-3', 'LI:2-3']);
+    expect(document.querySelector('.source-mirror mark')!.textContent).toBe('+');
 
     fire($('#explanation'), 'pointerleave');
     expect(hot()).toEqual([]);

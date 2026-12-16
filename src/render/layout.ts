@@ -1,5 +1,5 @@
 import type { Node, Seq } from '../parser/ast.ts';
-import { spanOf, type Span } from '../parser/parser.ts';
+import { quantifierSpanOf, spanOf, type Span } from '../parser/parser.ts';
 import { explain, usesUnicodeOption } from './explain.ts';
 import { captureIndex } from './palette.ts';
 import { conditionLabel, groupLabel, leafLabel, quantifierLabel } from './labels.ts';
@@ -226,11 +226,16 @@ export function mergeLiterals(items: Node[]): Node[] {
 const DRAWS_NO_BOX = (node: Node): boolean =>
   node.k === 'seq' || node.k === 'comment' || (node.k === 'cond' && node.t === 'condition');
 
-/** Tags the drawing of `node` with the characters of the pattern that it came from, and with a title that explains it. */
+/**
+ * Tags the drawing of `node` with the characters of the pattern that it came from, and with a title that explains it.
+ * A repeat draws its loop around the atom, but it links to the quantifier characters only, and it says so with `data-repeat`.
+ */
 export function sourceGroup(node: Node, svg: string, captureNumber: number | null, unicode: boolean): string {
-  const span = DRAWS_NO_BOX(node) ? undefined : rangeOf(node);
+  if (DRAWS_NO_BOX(node)) return svg;
+  const span = node.k === 'q' ? quantifierSpanOf(node) : rangeOf(node);
   if (!span) return svg;
-  return `<g data-src="${span[0]}-${span[1]}"><title>${escapeXml(explain(node, captureNumber, unicode))}</title>${svg}</g>`;
+  const repeat = node.k === 'q' ? ' data-repeat' : '';
+  return `<g data-src="${span[0]}-${span[1]}"${repeat}><title>${escapeXml(explain(node, captureNumber, unicode))}</title>${svg}</g>`;
 }
 
 function emptyBox(): Box {

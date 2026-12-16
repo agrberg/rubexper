@@ -185,8 +185,18 @@ describe('source ranges on boxes', () => {
     expect(ranges(renderSvg(parse('abc')))).toEqual(['0-3']);
   });
 
-  it('gives a quantified atom a box for the repeat and a box for the atom', () => {
-    expect(ranges(renderSvg(parse('a+b')))).toEqual(['0-1', '0-2', '2-3']);
+  it('gives a quantified atom a box for the atom and a box for the quantifier characters', () => {
+    expect(ranges(renderSvg(parse('a+b')))).toEqual(['0-1', '1-2', '2-3']);
+    expect(ranges(renderSvg(parse('a{2,3}+')))).toEqual(['0-1', '1-6', '6-7']);
+  });
+
+  it('marks only the boxes of quantifiers as repeats, in both layouts', () => {
+    const repeats = (svg: string) => [...svg.matchAll(/<g data-src="([^"]*)" data-repeat>/g)].map((match) => match[1]);
+    for (const vertical of [false, true]) {
+      expect(repeats(renderSvg(parse('a+b*'), '', vertical))).toEqual(['1-2', '3-4']);
+      expect(repeats(renderSvg(parse('a{2,3}+'), '', vertical))).toEqual(['6-7', '1-6']);
+      expect(repeats(renderSvg(parse('(a)|b'), '', vertical))).toEqual([]);
+    }
   });
 
   it('ends a merged run of literals where a different node starts', () => {
