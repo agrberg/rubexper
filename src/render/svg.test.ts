@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import corpus from '../../spec/corpus.txt?raw';
 import corpusX from '../../spec/corpus_x.txt?raw';
+import type { Seq } from '../parser/ast.ts';
 import { parse } from '../parser/parser.ts';
 import { renderSvg } from './svg.ts';
 
@@ -174,5 +175,43 @@ describe('renderSvg top to bottom', () => {
     expect(lazy).toContain(LEFT_ARROW);
     expect(lazy).not.toContain(RIGHT_ARROW);
     expect(renderSvg(parse('a?'), '', true)).not.toMatch(/class="rail arrow"/);
+  });
+});
+
+describe('source ranges on boxes', () => {
+  const ranges = (svg: string) => [...svg.matchAll(/data-src="([^"]*)"/g)].map((match) => match[1]).sort();
+
+  it('draws one box with the range of a whole run of literals', () => {
+    expect(ranges(renderSvg(parse('abc')))).toEqual(['0-3']);
+  });
+
+  it('gives a quantified atom a box for the repeat and a box for the atom', () => {
+    expect(ranges(renderSvg(parse('a+b')))).toEqual(['0-1', '0-2', '2-3']);
+  });
+
+  it('ends a merged run of literals where a different node starts', () => {
+    expect(ranges(renderSvg(parse('ab\\dcd')))).toEqual(['0-2', '2-4', '4-6']);
+  });
+
+  it('puts the same ranges on both layouts, for every pattern in the conformance corpus', () => {
+    for (const [text, flags] of [
+      [corpus, ''],
+      [corpusX, 'x'],
+    ] as const) {
+      for (const source of text.split('\n').filter(Boolean)) {
+        const root = parse(source, flags);
+        expect(ranges(renderSvg(root, flags, true)), source).toEqual(ranges(renderSvg(root, flags, false)));
+      }
+    }
+  });
+
+  it('gives a comment, which draws nothing, no range', () => {
+    expect(ranges(renderSvg(parse('a # note', 'x'), 'x'))).toEqual(['0-1']);
+  });
+
+  it('gives a tree that the parser did not build no range', () => {
+    const tree: Seq = { k: 'seq', c: [{ k: 'lit', s: 'a' }] };
+    expect(ranges(renderSvg(tree))).toEqual([]);
+    expect(ranges(renderSvg(tree, '', true))).toEqual([]);
   });
 });

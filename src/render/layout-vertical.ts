@@ -12,6 +12,7 @@ import {
   leaf,
   mergeLiterals,
   setFrameClass,
+  sourceGroup,
   textWidth,
 } from './layout.ts';
 import { COLORS, captureIndex } from './palette.ts';
@@ -69,6 +70,11 @@ class VLayout {
   }
 
   private node(node: Node): VBox {
+    const box = this.draw(node);
+    return { ...box, svg: sourceGroup(node, box.svg) };
+  }
+
+  private draw(node: Node): VBox {
     switch (node.k) {
       case 'seq':
         return this.seq(node.c);

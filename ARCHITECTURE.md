@@ -44,6 +44,7 @@ The shape must match `spec/support/normalize.rb`. If you change one, change the 
 - `Layout.seq` merges adjacent literals (`mergeLiterals`) and stacks boxes left to right.
 - `alternation`, `quantified`, `group`, `conditional`, and `set` handle one node kind each.
 - `render/layout-vertical.ts` draws the same nodes top to bottom: sequences run down, alternation branches sit side by side, a bypass runs down the left, and a loop runs down the right. A `VBox` has `cx` (the x position of the rail) in place of `mid`. The two layouts share the constants and the leaf drawing from `layout.ts`. A test checks that both layouts draw the same labels for every pattern in the conformance corpus.
+- Each drawn box sits in a `<g data-src="start-end">` (`sourceGroup` in `layout.ts`) that holds the range of the pattern that it draws. A merged run of literals gets the union of its ranges. Sequences, comments, and conditions draw no box and get no range.
 - `render/labels.ts` holds all user-visible text, such as "word character" or "start of line".
 - `render/svg.ts` holds the CSS and the outer `<svg>`. `renderSvg(root, flags, vertical)` picks the layout. The default is left to right. Colors and node classes (`literal`, `escape`, `class`, `anchor`, `charset`) live there.
 
