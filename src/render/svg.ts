@@ -48,6 +48,7 @@ ${CAPTURE_COLORS.map(
   .hot > .node, .hot > .frame { stroke-width: 3.5; }
   .hot > .rail { stroke-width: 3.5; }
   .hot > .node.anchor { stroke: ${C.anchor.lit}; }
+  g.hot:not([data-repeat]):not(:has(> .node, > .frame)) { filter: drop-shadow(0 0 3px ${C.terminal}); }
   @media (forced-colors: active) { .hot > .node, .hot > .node.anchor, .hot > .frame, .hot > .rail { stroke: Highlight; } }
 `;
 

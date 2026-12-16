@@ -294,6 +294,23 @@ test('with forced colors, the mark, the lit line, and the lit box use system col
   expect(litAnchor).toBe(await stroke('#diagram [data-src="1-3"] > .node'));
 });
 
+test('a lit group with no frame glows, because it has no stroke of its own to thicken', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#source').fill('x(?:a)b+');
+  await page.getByText('Explanation', { exact: true }).click();
+  const row = (code: string) => page.locator('#explanation .row', { has: page.locator('code', { hasText: code }) });
+
+  await row('(?:a)').hover();
+  await expect(page.locator('#diagram [data-src="1-6"]')).toHaveCSS('filter', /drop-shadow/);
+  // The style of an inline SVG applies to the whole page, so the lit line of the panel must not blur.
+  await expect(page.locator('#explanation li.hot')).toHaveCSS('filter', 'none');
+
+  await row('+').hover();
+  await expect(page.locator('#diagram [data-src="7-8"]')).toHaveCSS('filter', 'none');
+  await row('x').hover();
+  await expect(page.locator('#diagram [data-src="0-1"]')).toHaveCSS('filter', 'none');
+});
+
 // macOS moves a caret to the ends of a line with Command and an arrow, and Home and End scroll the page there.
 const START_KEY = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';
 const END_KEY = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End';
