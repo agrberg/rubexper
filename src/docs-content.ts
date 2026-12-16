@@ -112,6 +112,12 @@ export const CONSTRUCTS: readonly Construct[] = [
     text: 'A group such as (?i:…) turns a flag on for the text inside it only. Here a matches A or a, and b matches only b.',
   },
   {
+    title: 'ASCII and Unicode classes',
+    source: '(?u)\\w+',
+    flags: '',
+    text: 'By default, \\d, \\w, and \\s match ASCII characters only, so \\w does not match é. The option (?u) makes them match Unicode characters until the end of its group. (?u:…) limits it to the text inside. In this pattern, \\w matches é. The u in the flags box is a different option and does not change these classes. \\h always matches ASCII only.',
+  },
+  {
     title: 'Unicode properties',
     source: '\\p{Alpha}+',
     flags: '',
