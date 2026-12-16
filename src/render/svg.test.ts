@@ -222,3 +222,45 @@ describe('lit box style', () => {
     expect(svg).toMatch(/\.hot > \.node\.anchor \{ stroke: #fda5d5; \}/);
   });
 });
+
+describe('titles on boxes', () => {
+  const titles = (svg: string) => [...svg.matchAll(/<title>([^<]*)<\/title>/g)].map((match) => match[1]).sort();
+  const groupCount = (svg: string) => (svg.match(/data-src="/g) ?? []).length;
+
+  it('explains a box in a title inside its group', () => {
+    expect(renderSvg(parse('abc'))).toContain('<g data-src="0-3"><title>the text “abc”</title>');
+  });
+
+  it('numbers a group that captures in its title', () => {
+    expect(titles(renderSvg(parse('(?<year>\\d{4})-(a)')))).toContain(
+      'group “year” #1: captures the text that it matches',
+    );
+  });
+
+  it('escapes markup in a title', () => {
+    expect(titles(renderSvg(parse('a<b&c')))).toEqual(['the text “a&#60;b&#38;c”']);
+  });
+
+  it('gives every box with a range one title, and the same titles to both layouts, for every pattern in the conformance corpus', () => {
+    for (const [text, flags] of [
+      [corpus, ''],
+      [corpusX, 'x'],
+    ] as const) {
+      for (const source of text.split('\n').filter(Boolean)) {
+        const root = parse(source, flags);
+        const across = renderSvg(root, flags, false);
+        expect(titles(across), source).toHaveLength(groupCount(across));
+        expect(
+          titles(across).every((title) => title !== ''),
+          source,
+        ).toBe(true);
+        expect(titles(renderSvg(root, flags, true)), source).toEqual(titles(across));
+      }
+    }
+  });
+
+  it('gives a tree that the parser did not build, and a comment, no title', () => {
+    expect(titles(renderSvg({ k: 'seq', c: [{ k: 'lit', s: 'a' }] }))).toEqual([]);
+    expect(titles(renderSvg(parse('# note', 'x'), 'x'))).toEqual([]);
+  });
+});

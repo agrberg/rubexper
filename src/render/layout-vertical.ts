@@ -70,7 +70,7 @@ class VLayout {
 
   private node(node: Node): VBox {
     const box = this.draw(node);
-    return { ...box, svg: sourceGroup(node, box.svg) };
+    return { ...box, svg: sourceGroup(node, box.svg, this.captureNumber.get(node) ?? null) };
   }
 
   private draw(node: Node): VBox {
