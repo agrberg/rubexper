@@ -3,7 +3,7 @@ import corpus from '../../spec/corpus.txt?raw';
 import corpusX from '../../spec/corpus_x.txt?raw';
 import type { Seq } from '../parser/ast.ts';
 import { parse } from '../parser/parser.ts';
-import { renderSvg } from './svg.ts';
+import { diagramLabel, renderSvg } from './svg.ts';
 
 const PATTERNS = [
   'abc',
@@ -220,6 +220,30 @@ describe('lit box style', () => {
   it('changes the color of a lit anchor, whose fill and stroke are the same color', () => {
     const svg = renderSvg(parse('^'));
     expect(svg).toMatch(/\.hot > \.node\.anchor \{ stroke: #fda5d5; \}/);
+  });
+});
+
+describe('name of the diagram', () => {
+  it('gives the root a role and a name, so that a screen reader reads one name and not every label and title', () => {
+    for (const vertical of [false, true]) {
+      const svg = renderSvg(parse('a'), '', vertical, 'Diagram of /a/');
+      expect(svg).toMatch(/^<svg [^>]*role="img" aria-label="Diagram of \/a\/"/);
+    }
+  });
+
+  it('escapes the quotes of a pattern in the name', () => {
+    const svg = renderSvg(parse('"a"'), '', false, diagramLabel('"a"', ''));
+    expect(svg).toContain('aria-label="Diagram of /&#34;a&#34;/"');
+  });
+
+  it('adds no role and no name when it has no label', () => {
+    for (const vertical of [false, true]) {
+      expect(renderSvg(parse('a'), '', vertical)).not.toMatch(/role=|aria-label/);
+    }
+  });
+
+  it('writes the flags after the pattern', () => {
+    expect(diagramLabel('a+', 'ix')).toBe('Diagram of /a+/ix');
   });
 });
 

@@ -137,6 +137,16 @@ for (const pageName of ['', 'docs.html']) {
   });
 }
 
+test('each diagram on the docs page has a name for a screen reader', async ({ page }) => {
+  await page.goto('docs.html');
+  const diagrams = await page.locator('.diagram svg').all();
+  expect(diagrams.length).toBeGreaterThan(10);
+  for (const diagram of diagrams) {
+    await expect(diagram).toHaveAttribute('role', 'img');
+    await expect(diagram).toHaveAttribute('aria-label', /^Diagram of \/.+\//);
+  }
+});
+
 test('a box under the pointer marks its characters in the pattern input, behind the text', async ({ page }) => {
   await page.goto('');
   await page.locator('#source').fill('ab+c');

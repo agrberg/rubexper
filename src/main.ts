@@ -12,7 +12,7 @@ import { EXAMPLES } from './examples.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
-import { renderSvg } from './render/svg.ts';
+import { diagramLabel, renderSvg } from './render/svg.ts';
 import { linkSource } from './source-link.ts';
 import type { TestBox } from './tests-box.ts';
 import { shareLink, decodeLink, locationHash, type RegexInput } from './url.ts';
@@ -164,7 +164,9 @@ function render(): void {
     return;
   }
   try {
-    showDiagram(renderSvg(parse(input.source, input.flags), input.flags, vertical));
+    showDiagram(
+      renderSvg(parse(input.source, input.flags), input.flags, vertical, diagramLabel(input.source, input.flags)),
+    );
     errorBox.hidden = true;
   } catch (error) {
     if (!(error instanceof RegexSyntaxError)) throw error;

@@ -474,3 +474,14 @@ describe('caret link', () => {
     expect(hotBoxes()).toEqual(['0-1']);
   });
 });
+
+describe('name of the diagram for a screen reader', () => {
+  it('names the drawn diagram with its pattern and flags', async () => {
+    await start();
+    type('#flags', 'i');
+    type('#source', 'ab+c');
+    const svg = $('#diagram svg');
+    expect(svg.getAttribute('role')).toBe('img');
+    expect(svg.getAttribute('aria-label')).toBe('Diagram of /ab+c/i');
+  });
+});
