@@ -9,6 +9,7 @@ import {
 import { watchDiagramBox } from './diagram-box.ts';
 import { renderExample } from './example-html.ts';
 import { EXAMPLES } from './examples.ts';
+import { fillExplanation } from './explanation.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
@@ -39,6 +40,10 @@ app.innerHTML = `
     <button type="button" id="view-full" aria-label="View full size" title="View full size">${renderExpandIcon()}</button>
     <button type="button" id="toggle-orientation"></button>
   </div>
+  <details id="explanation" hidden>
+    <summary>Explanation</summary>
+    <ol></ol>
+  </details>
   <details id="tests">
     <summary>Test strings</summary>
     <div id="tests-body"></div>
@@ -70,8 +75,15 @@ const errorBox = app.querySelector<HTMLDivElement>('#error')!;
 const diagram = app.querySelector<HTMLDivElement>('#diagram')!;
 const diagramFrame = app.querySelector<HTMLDivElement>('#diagram-frame')!;
 const orientationButton = app.querySelector<HTMLButtonElement>('#toggle-orientation')!;
+const explanation = app.querySelector<HTMLDetailsElement>('#explanation')!;
 const refreshDiagramBox = watchDiagramBox(diagram);
-const followCaret = linkSource(app, sourceInput, app.querySelector<HTMLElement>('.source-mirror')!, diagram);
+const followCaret = linkSource(
+  app,
+  sourceInput,
+  app.querySelector<HTMLElement>('.source-mirror')!,
+  diagram,
+  explanation,
+);
 const PHONE_WIDTH = '(max-width: 600px)';
 // jsdom has no `matchMedia`.
 let vertical = window.matchMedia?.(PHONE_WIDTH).matches ?? false;
@@ -142,6 +154,8 @@ function openTestBox(): Promise<TestBox | undefined> {
 function showDiagram(svg: string): void {
   currentSvg = svg;
   diagram.innerHTML = svg;
+  explanation.hidden = svg === '';
+  fillExplanation(explanation.querySelector('ol')!, diagram, sourceInput.value);
   diagramFrame.hidden = svg === '';
   followCaret();
   refreshDiagramBox();

@@ -193,6 +193,37 @@ input:focus {
 #diagram:empty {
   display: none;
 }
+#explanation {
+  margin-top: 20px;
+}
+#explanation > summary {
+  font-size: 1.25rem;
+}
+#explanation ol {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+#explanation li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 3px 8px 3px calc(8px + var(--depth) * 20px);
+  border-radius: 6px;
+}
+#explanation li code {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cyan-bright);
+}
+#explanation li.hot {
+  background: color-mix(in srgb, var(--cyan-base) 25%, transparent);
+}
 #tests {
   margin-top: 20px;
 }

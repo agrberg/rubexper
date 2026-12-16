@@ -174,6 +174,20 @@ test('a long pattern keeps the mark under its characters while the input scrolls
   expect(markBox!.x + markBox!.width).toBeLessThanOrEqual(inputBox!.x + inputBox!.width);
 });
 
+test('a mouse that clicks a box and then leaves the diagram unlights the box', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#source').fill('ab+c');
+  await page.locator('#source').blur();
+  const box = page.locator('#diagram [data-src="1-2"]');
+  await box.hover();
+  await expect(page.locator('#diagram .hot')).toHaveCount(1);
+  await box.click();
+  await expect(page.locator('#diagram .hot')).toHaveCount(1);
+
+  await page.mouse.move(0, 0);
+  await expect(page.locator('#diagram .hot')).toHaveCount(0);
+});
+
 test('a pointer inside the dashed frame of a group lights the group, not only its edge', async ({ page }) => {
   await page.goto('');
   const source = page.locator('#source');
@@ -184,6 +198,21 @@ test('a pointer inside the dashed frame of a group lights the group, not only it
   await page.mouse.move(frame.x + 8, frame.y + 8);
   await expect(page.locator('#diagram .hot')).toHaveAttribute('data-src', '1-7');
   await expect(page.locator('.source-mirror mark')).toHaveText(String.raw`(\d\d)`);
+});
+
+test('the mark follows the input when the reader scrolls the input', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  await source.fill(String.raw`${'x'.repeat(120)}\d`);
+  await page.locator('#diagram [data-src="120-122"]').hover();
+  const scrolled = () => source.evaluate((input) => input.scrollLeft);
+  const mirrorScrolled = () => page.locator('.source-mirror').evaluate((mirror) => mirror.scrollLeft);
+  expect(await scrolled()).toBeGreaterThan(0);
+
+  await source.evaluate((input) => {
+    input.scrollLeft = 0;
+  });
+  await expect.poll(mirrorScrolled).toBe(0);
 });
 
 // macOS moves a caret to the ends of a line with Command and an arrow, and Home and End scroll the page there.
@@ -278,4 +307,16 @@ test('a key that leaves the caret in its box does not pan the diagram back to it
 
   await source.press('Shift');
   expect(await scrollLeft()).toBe(0);
+});
+
+test('a line of the explanation lights its box and its characters', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#source').fill(String.raw`(?<year>\d{4})-\h+`);
+  await expect(page.locator('#explanation li').first()).toBeHidden();
+  await page.getByText('Explanation', { exact: true }).click();
+  await expect(page.locator('#explanation li').first()).toBeVisible();
+
+  await page.locator('#explanation li', { hasText: 'hex digit' }).hover();
+  await expect(page.locator('.source-mirror mark')).toHaveText(String.raw`\h`);
+  await expect(page.locator('#diagram .hot')).toHaveCount(1);
 });

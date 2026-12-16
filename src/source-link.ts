@@ -1,11 +1,18 @@
 /**
- * Links the boxes of the diagram to their characters in the pattern input.
- * A box that the pointer is over, a box that a tap pinned, or the box under the caret gets the class `hot`.
+ * Links the boxes of the diagram, and their lines in the panel of explanations, to their characters in the pattern input.
+ * A box that the pointer is over, a box that a tap pinned, or the box under the caret gets the class `hot`, and so does its line.
  * Its characters get a mark in the mirror behind the input.
  * Returns a function that lights the box under the caret, or none. Call it after the diagram changes.
  */
-export function linkSource(root: HTMLElement, input: HTMLInputElement, mirror: HTMLElement, diagram: HTMLElement) {
+export function linkSource(
+  root: HTMLElement,
+  input: HTMLInputElement,
+  mirror: HTMLElement,
+  diagram: HTMLElement,
+  panel: HTMLElement,
+) {
   let hot: Element | null = null;
+  let hotLine: Element | null = null;
 
   const rangeOf = (box: Element): [number, number] => {
     const [start, end] = box.getAttribute('data-src')!.split('-').map(Number);
@@ -14,6 +21,11 @@ export function linkSource(root: HTMLElement, input: HTMLInputElement, mirror: H
 
   const boxAt = (event: Event): Element | null =>
     event.target instanceof Element ? event.target.closest('[data-src]') : null;
+
+  const boxOfLine = (event: Event): Element | null => {
+    const line = boxAt(event);
+    return line && diagram.querySelector(`[data-src="${line.getAttribute('data-src')}"]`);
+  };
 
   // The smallest box holds the others that start and end at the same places, and a later box sits deeper in the diagram.
   function innermostBox(start: number, end: number): Element | null {
@@ -53,8 +65,11 @@ export function linkSource(root: HTMLElement, input: HTMLInputElement, mirror: H
   function show(box: Element | null): void {
     if (box === hot) return;
     hot?.classList.remove('hot');
+    hotLine?.classList.remove('hot');
     hot = box;
+    hotLine = box && panel.querySelector(`[data-src="${box.getAttribute('data-src')}"]`);
     hot?.classList.add('hot');
+    hotLine?.classList.add('hot');
     paint();
   }
 
@@ -85,14 +100,17 @@ export function linkSource(root: HTMLElement, input: HTMLInputElement, mirror: H
     else if (farthest - diagram.scrollLeft < snap && showsAt(farthest)) diagram.scrollLeft = farthest;
   }
 
-  diagram.addEventListener('pointerover', (event) => show(boxAt(event)));
-  // A finger lifts right after a tap, so a touch keeps its box until the next tap.
-  diagram.addEventListener('pointerleave', (event) => {
-    if ((event as PointerEvent).pointerType !== 'touch') show(boxUnderCaret());
+  diagram.addEventListener('pointerover', (event) => show(boxAt(event) ?? boxUnderCaret()));
+  // A tap ends with pointerleave and then click, and the click pins its box again.
+  diagram.addEventListener('pointerleave', () => show(boxUnderCaret()));
+  panel.addEventListener('pointerover', (event) => show(boxOfLine(event)));
+  panel.addEventListener('pointerleave', () => show(boxUnderCaret()));
+  root.addEventListener('click', (event) => {
+    const target = event.target instanceof Node ? event.target : null;
+    if (target && diagram.contains(target)) show(boxAt(event));
+    else if (target && panel.contains(target)) show(boxOfLine(event));
+    else show(boxUnderCaret());
   });
-  root.addEventListener('click', (event) =>
-    show(event.target instanceof Node && diagram.contains(event.target) ? boxAt(event) : boxUnderCaret()),
-  );
   document.addEventListener('selectionchange', () => {
     if (document.activeElement === input) followCaret();
   });
