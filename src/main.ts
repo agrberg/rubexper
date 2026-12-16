@@ -71,7 +71,7 @@ const diagram = app.querySelector<HTMLDivElement>('#diagram')!;
 const diagramFrame = app.querySelector<HTMLDivElement>('#diagram-frame')!;
 const orientationButton = app.querySelector<HTMLButtonElement>('#toggle-orientation')!;
 const refreshDiagramBox = watchDiagramBox(diagram);
-const clearSourceLink = linkSource(app, sourceInput, app.querySelector<HTMLElement>('.source-mirror')!, diagram);
+const followCaret = linkSource(app, sourceInput, app.querySelector<HTMLElement>('.source-mirror')!, diagram);
 const PHONE_WIDTH = '(max-width: 600px)';
 // jsdom has no `matchMedia`.
 let vertical = window.matchMedia?.(PHONE_WIDTH).matches ?? false;
@@ -140,10 +140,10 @@ function openTestBox(): Promise<TestBox | undefined> {
 }
 
 function showDiagram(svg: string): void {
-  clearSourceLink();
   currentSvg = svg;
   diagram.innerHTML = svg;
   diagramFrame.hidden = svg === '';
+  followCaret();
   refreshDiagramBox();
 }
 

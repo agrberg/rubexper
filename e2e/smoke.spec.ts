@@ -149,7 +149,7 @@ test('a box under the pointer marks its characters in the pattern input, behind 
   expect(markBox!.y + markBox!.height).toBeLessThanOrEqual(inputBox!.y + inputBox!.height);
 
   await page.mouse.move(0, 0);
-  await expect(mark).toHaveCount(0);
+  await expect(mark).toHaveText('c');
 });
 
 test('a long pattern keeps the mark under its characters while the input scrolls', async ({ page }) => {
@@ -174,4 +174,98 @@ test('a pointer inside the dashed frame of a group lights the group, not only it
   await page.mouse.move(frame.x + 8, frame.y + 8);
   await expect(page.locator('#diagram .hot')).toHaveAttribute('data-src', '1-7');
   await expect(page.locator('.source-mirror mark')).toHaveText(String.raw`(\d\d)`);
+});
+
+// macOS moves a caret to the ends of a line with Command and an arrow, and Home and End scroll the page there.
+const START_KEY = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';
+const END_KEY = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End';
+
+test('the caret pans a wide diagram to its ends, and a keyboard still pans the diagram', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  await source.fill(WIDE_REGEX.repeat(3));
+  const diagram = page.locator('#diagram');
+  const scrollLeft = () => diagram.evaluate((box) => box.scrollLeft);
+  const farthest = () => diagram.evaluate((box) => box.scrollWidth - box.clientWidth);
+  expect(await farthest()).toBeGreaterThan(0);
+  await expect.poll(scrollLeft).toBe(await farthest());
+  await expect(page.locator('#diagram .hot')).toHaveCount(1);
+
+  await source.press(START_KEY);
+  await expect.poll(scrollLeft).toBe(0);
+  await source.press(END_KEY);
+  await expect.poll(scrollLeft).toBe(await farthest());
+
+  await diagram.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(scrollLeft).toBeLessThan(await farthest());
+});
+
+test('the caret box clears the edge fade when the diagram overflows by only a little', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  const diagram = page.locator('#diagram');
+  // An edge fades over 20 px, except the edge that the scroll has reached.
+  const crowded = () =>
+    diagram.evaluate((frame) => {
+      const box = frame.querySelector('.hot')!.getBoundingClientRect();
+      const view = frame.getBoundingClientRect();
+      const farthest = frame.scrollWidth - frame.clientWidth;
+      const startFade = frame.scrollLeft > 1 ? 20 : 0;
+      const endFade = frame.scrollLeft < farthest - 1 ? 20 : 0;
+      return box.left < view.left + frame.clientLeft + startFade || box.right > view.right - frame.clientLeft - endFade;
+    });
+  const overflow = () => diagram.evaluate((frame) => frame.scrollWidth - frame.clientWidth);
+
+  let tried = 0;
+  for (let count = 1; count < 80; count++) {
+    for (const tail of ['', 'x', 'xx', 'xxx', 'xxxx', 'xxxxxx', 'xxxxxxxx']) {
+      await source.fill(String.raw`\d`.repeat(count) + tail);
+      const extra = await overflow();
+      if (extra <= 0 || extra > 140) continue;
+      tried++;
+      for (const [key, where] of [
+        [START_KEY, 'first box'],
+        [END_KEY, 'last box'],
+      ]) {
+        await source.press(key);
+        await expect(page.locator('#diagram .hot')).toHaveCount(1);
+        expect(await crowded(), `${where}, overflow ${extra}px, ${count} digits, tail ${tail}`).toBe(false);
+      }
+    }
+  }
+  expect(tried).toBeGreaterThan(5);
+});
+
+test('a group wider than the diagram scrolls to its start, so its opening parenthesis stays in view', async ({
+  page,
+}) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  const diagram = page.locator('#diagram');
+  await source.fill(String.raw`\d(${String.raw`\d`.repeat(60)})`);
+  await source.press(START_KEY);
+  await expect.poll(() => diagram.evaluate((box) => box.scrollLeft)).toBe(0);
+
+  await source.press('ArrowRight');
+  await source.press('ArrowRight');
+  await expect(page.locator('#diagram .hot')).toHaveAttribute('data-src', '2-124');
+  const [hot, view] = [await page.locator('#diagram .hot').boundingBox(), await diagram.boundingBox()];
+  expect(hot!.width).toBeGreaterThan(view!.width);
+  expect(hot!.x).toBeGreaterThanOrEqual(view!.x);
+});
+
+test('a key that leaves the caret in its box does not pan the diagram back to it', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  const diagram = page.locator('#diagram');
+  const scrollLeft = () => diagram.evaluate((box) => box.scrollLeft);
+  await source.fill(WIDE_REGEX.repeat(3));
+  await expect.poll(scrollLeft).toBeGreaterThan(0);
+  await diagram.evaluate((box) => {
+    box.scrollLeft = 0;
+  });
+
+  await source.press('Shift');
+  expect(await scrollLeft()).toBe(0);
 });

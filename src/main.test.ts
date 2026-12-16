@@ -381,3 +381,96 @@ describe('hover link', () => {
     expect($('.source-mirror').textContent).toBe('a<b');
   });
 });
+
+describe('caret link', () => {
+  const marked = () => document.querySelector('.source-mirror mark')?.textContent ?? null;
+  const hotBoxes = () => [...document.querySelectorAll('#diagram .hot')].map((box) => box.getAttribute('data-src'));
+  const placeCaret = (start: number, end = start) => {
+    const input = $<HTMLInputElement>('#source');
+    input.focus();
+    input.setSelectionRange(start, end);
+    document.dispatchEvent(new Event('selectionchange'));
+  };
+
+  it('lights the box of the character after the caret', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(1);
+    expect(hotBoxes()).toEqual(['1-2']);
+    expect(marked()).toBe('b');
+  });
+
+  it('lights the box of the character before the caret when the caret is at the end', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(4);
+    expect(hotBoxes()).toEqual(['3-4']);
+  });
+
+  it('lights the innermost box that holds the selection', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(2);
+    expect(hotBoxes()).toEqual(['1-3']);
+    placeCaret(1, 3);
+    expect(hotBoxes()).toEqual(['1-3']);
+    placeCaret(0, 4);
+    expect(hotBoxes()).toEqual([]);
+    expect(marked()).toBeNull();
+  });
+
+  it('lights nothing for a caret in a comment or in skipped whitespace', async () => {
+    await start();
+    type('#flags', 'x');
+    type('#source', 'a # note');
+    placeCaret(5);
+    expect(hotBoxes()).toEqual([]);
+    type('#source', 'a \\d');
+    placeCaret(1);
+    expect(hotBoxes()).toEqual([]);
+    expect(marked()).toBeNull();
+  });
+
+  it('lights the merged box for a caret in whitespace between two literals', async () => {
+    await start();
+    type('#flags', 'x');
+    type('#source', 'a b');
+    placeCaret(1);
+    expect(hotBoxes()).toEqual(['0-3']);
+  });
+
+  it('lights the new box after the pattern changes, and nothing after the input loses focus', async () => {
+    await start();
+    type('#source', 'ab');
+    placeCaret(1);
+    type('#source', 'xyz');
+    expect(hotBoxes()).toEqual(['0-3']);
+    $('#source').dispatchEvent(new FocusEvent('blur'));
+    expect(hotBoxes()).toEqual([]);
+  });
+
+  it('shows the diagram before it scrolls to the box under the caret, because a hidden diagram has no size', async () => {
+    await start();
+    const hiddenWhenMeasured: boolean[] = [];
+    const measure = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      hiddenWhenMeasured.push(Boolean($<HTMLElement>('#diagram-frame').hidden));
+      return new DOMRect();
+    });
+    const input = $<HTMLInputElement>('#source');
+    input.focus();
+    type('#source', 'ab');
+    measure.mockRestore();
+    expect(hiddenWhenMeasured.length).toBeGreaterThan(0);
+    expect(hiddenWhenMeasured).not.toContain(true);
+  });
+
+  it('goes back to the box under the caret when the pointer leaves a box', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(0);
+    $('#diagram [data-src="3-4"]').dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(hotBoxes()).toEqual(['3-4']);
+    $('#diagram').dispatchEvent(new Event('pointerleave'));
+    expect(hotBoxes()).toEqual(['0-1']);
+  });
+});

@@ -60,7 +60,7 @@ The hash can also hold test strings: `#<literal>&t=<row>&t=<row>`. `decodeLink` 
 
 `docs.html` is a second Vite entry, built from `docs.ts`. It cannot be a route of the main page because the main page uses the whole hash for the pattern. `chrome.ts` returns the header and footer strings for both pages. `docs-content.ts` lists the documented constructs, and `docs-content.test.ts` parses each one, so a construct that the parser rejects fails CI.
 
-`source-link.ts` links the diagram to the pattern input. A box under the pointer, or a box that a tap pinned, gets the class `hot`, and its range gets a `<mark>` in a transparent mirror behind the input. A tap keeps its box until the next tap, because a finger lifts at once.
+`source-link.ts` links the diagram to the pattern input. A box under the pointer, or a box that a tap pinned, gets the class `hot`, and its range gets a `<mark>` in a transparent mirror behind the input. A tap keeps its box until the next tap, because a finger lifts at once. The box that holds the caret, or the character before the caret at the end of the input, gets the same treatment, and the diagram scrolls sideways to show it. A scroll that ends within 64 px of the start or the end goes on to that end, so the start and end circles show.
 
 SVG download uses a Blob. PNG download draws the SVG on a canvas at 2x scale.
 
