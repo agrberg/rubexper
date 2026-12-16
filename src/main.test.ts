@@ -523,6 +523,7 @@ describe('explanation panel', () => {
       (element) => `${element.tagName.toUpperCase()}:${element.getAttribute('data-src')}`,
     );
   const fire = (target: Element, type: string) => target.dispatchEvent(new Event(type, { bubbles: true }));
+  const row = (line: Element) => line.querySelector(':scope > .row')!;
 
   const setOpen = (open: boolean) => {
     $<HTMLDetailsElement>('#explanation').open = open;
@@ -580,7 +581,7 @@ describe('explanation panel', () => {
   it('lights only the row of a line, and not the lines inside it', async () => {
     await startOpen();
     type('#source', '(a+)');
-    fire(lines()[0]!, 'pointerover');
+    fire(row(lines()[0]!), 'pointerover');
     expect(lines()[0]!.classList.contains('hot')).toBe(true);
     expect(lines()[1]!.classList.contains('hot')).toBe(false);
     expect(lines()[0]!.querySelector(':scope > .row code')!.textContent).toBe('(a+)');
@@ -621,7 +622,7 @@ describe('explanation panel', () => {
   it('lights the box and the characters of a line under the pointer', async () => {
     await startOpen();
     type('#source', 'ab+c');
-    fire(lines()[2]!, 'pointerover');
+    fire(row(lines()[2]!), 'pointerover');
     expect(hot().sort()).toEqual(['G:2-3', 'LI:2-3']);
     expect(document.querySelector('.source-mirror mark')!.textContent).toBe('+');
 
@@ -632,9 +633,9 @@ describe('explanation panel', () => {
   it('keeps the box and the characters of a line that a tap lit', async () => {
     await startOpen();
     type('#source', 'ab+c');
-    fire(lines()[2]!, 'pointerover');
+    fire(row(lines()[2]!), 'pointerover');
     fire($('#explanation'), 'pointerleave');
-    lines()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    row(lines()[2]!).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(hot().sort()).toEqual(['G:2-3', 'LI:2-3']);
     expect(document.querySelector('.source-mirror mark')!.textContent).toBe('+');
   });
@@ -646,10 +647,19 @@ describe('explanation panel', () => {
     expect(hot().sort()).toEqual(['G:3-4', 'LI:3-4']);
   });
 
+  it('lights nothing for a pointer over the indent of the lines inside a line, and not the box of the line around them', async () => {
+    await startOpen();
+    type('#source', '(a+)');
+    fire(row(lines()[1]!), 'pointerover');
+    expect(hot().sort()).toEqual(['G:1-2', 'LI:1-2']);
+    fire(lines()[0]!, 'pointerover');
+    expect(hot()).toEqual([]);
+  });
+
   it('lights nothing for a pointer over the heading of the panel', async () => {
     await startOpen();
     type('#source', 'ab+c');
-    fire(lines()[0]!, 'pointerover');
+    fire(row(lines()[0]!), 'pointerover');
     fire($('#explanation summary'), 'pointerover');
     expect(hot()).toEqual([]);
   });

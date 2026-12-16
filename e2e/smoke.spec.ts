@@ -188,6 +188,21 @@ test('a mouse that clicks a box and then leaves the diagram unlights the box', a
   await expect(page.locator('#diagram .hot')).toHaveCount(0);
 });
 
+test('a tap on a box whose characters are out of sight scrolls the input to them', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  await source.fill(String.raw`${'x'.repeat(120)}\d`);
+  await source.evaluate((input) => {
+    input.scrollLeft = 0;
+  });
+  await page.locator('#diagram [data-src="120-122"]').click();
+  const mark = page.locator('.source-mirror mark');
+  await expect(mark).toHaveText(String.raw`\d`);
+  await expect.poll(async () => (await mark.boundingBox())!.x).toBeGreaterThanOrEqual((await source.boundingBox())!.x);
+  const [markBox, inputBox] = [await mark.boundingBox(), await source.boundingBox()];
+  expect(markBox!.x + markBox!.width).toBeLessThanOrEqual(inputBox!.x + inputBox!.width);
+});
+
 test('a pointer inside the dashed frame of a group lights the group, not only its edge', async ({ page }) => {
   await page.goto('');
   const source = page.locator('#source');
@@ -213,6 +228,25 @@ test('the mark follows the input when the reader scrolls the input', async ({ pa
     input.scrollLeft = 0;
   });
   await expect.poll(mirrorScrolled).toBe(0);
+});
+
+test('a line of the explanation pans a wide diagram to its box', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  await source.fill(WIDE_REGEX.repeat(3));
+  await source.blur();
+  await page.getByText('Explanation', { exact: true }).click();
+  const diagram = page.locator('#diagram');
+  const scrollLeft = () => diagram.evaluate((box) => box.scrollLeft);
+  await diagram.evaluate((box) => {
+    box.scrollLeft = 0;
+  });
+  expect(await scrollLeft()).toBe(0);
+
+  await page.locator('#explanation .row').last().hover();
+  await expect.poll(scrollLeft).toBeGreaterThan(0);
+  const [hot, view] = [await page.locator('#diagram .hot').boundingBox(), await diagram.boundingBox()];
+  expect(hot!.x + hot!.width).toBeLessThanOrEqual(view!.x + view!.width);
 });
 
 // macOS moves a caret to the ends of a line with Command and an arrow, and Home and End scroll the page there.
@@ -316,7 +350,7 @@ test('a line of the explanation lights its box and its characters', async ({ pag
   await page.getByText('Explanation', { exact: true }).click();
   await expect(page.locator('#explanation li').first()).toBeVisible();
 
-  await page.locator('#explanation li', { hasText: 'hex digit' }).hover();
+  await page.locator('#explanation .row', { hasText: 'hex digit' }).hover();
   await expect(page.locator('.source-mirror mark')).toHaveText(String.raw`\h`);
   await expect(page.locator('#diagram .hot')).toHaveCount(1);
 });

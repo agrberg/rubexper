@@ -22,9 +22,10 @@ export function linkSource(
   const boxAt = (event: Event): Element | null =>
     event.target instanceof Element ? event.target.closest('[data-src]') : null;
 
+  // A line is its `.row`. The indent and the gaps around the lines inside a line belong to no line.
   const boxOfLine = (event: Event): Element | null => {
-    const line = boxAt(event);
-    return line && diagram.querySelector(`[data-src="${line.getAttribute('data-src')}"]`);
+    const line = event.target instanceof Element ? event.target.closest('.row')?.parentElement : null;
+    return line ? diagram.querySelector(`[data-src="${line.getAttribute('data-src')}"]`) : null;
   };
 
   // The smallest box holds the others that start and end at the same places, and a later box sits deeper in the diagram.
@@ -62,6 +63,18 @@ export function linkSource(
     mirror.scrollLeft = input.scrollLeft;
   }
 
+  // A tap or a panel line picks a box that may sit past the edge of a short input, so the input scrolls to the mark.
+  function revealMark(): void {
+    const mark = mirror.querySelector('mark');
+    if (!mark) return;
+    const margin = 8;
+    const shown = input.getBoundingClientRect();
+    const at = mark.getBoundingClientRect();
+    if (at.left < shown.left || at.width > shown.width) input.scrollLeft -= shown.left - at.left + margin;
+    else if (at.right > shown.right) input.scrollLeft += at.right - shown.right + margin;
+    mirror.scrollLeft = input.scrollLeft;
+  }
+
   function show(box: Element | null): void {
     if (box === hot) return;
     hot?.classList.remove('hot');
@@ -71,6 +84,19 @@ export function linkSource(
     hot?.classList.add('hot');
     hotLine?.classList.add('hot');
     paint();
+  }
+
+  // A line of the panel names a box that may sit out of sight in a wide diagram.
+  function showAndReveal(box: Element | null): void {
+    show(box);
+    if (box) scrollBoxIntoView(box);
+    revealMark();
+  }
+
+  function showLine(event: Event): void {
+    const box = boxOfLine(event);
+    if (box) showAndReveal(box);
+    else show(boxUnderCaret());
   }
 
   function followCaret(): void {
@@ -103,12 +129,14 @@ export function linkSource(
   diagram.addEventListener('pointerover', (event) => show(boxAt(event) ?? boxUnderCaret()));
   // A tap ends with pointerleave and then click, and the click pins its box again.
   diagram.addEventListener('pointerleave', () => show(boxUnderCaret()));
-  panel.addEventListener('pointerover', (event) => show(boxOfLine(event)));
+  panel.addEventListener('pointerover', showLine);
   panel.addEventListener('pointerleave', () => show(boxUnderCaret()));
   root.addEventListener('click', (event) => {
     const target = event.target instanceof Node ? event.target : null;
-    if (target && diagram.contains(target)) show(boxAt(event));
-    else if (target && panel.contains(target)) show(boxOfLine(event));
+    if (target && diagram.contains(target)) {
+      show(boxAt(event));
+      revealMark();
+    } else if (target && panel.contains(target)) showLine(event);
     else show(boxUnderCaret());
   });
   document.addEventListener('selectionchange', () => {
