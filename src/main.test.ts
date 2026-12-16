@@ -524,8 +524,37 @@ describe('explanation panel', () => {
     );
   const fire = (target: Element, type: string) => target.dispatchEvent(new Event(type, { bubbles: true }));
 
-  it('lists a line for each drawn box in pattern order, with the source and the explanation', async () => {
+  const setOpen = (open: boolean) => {
+    $<HTMLDetailsElement>('#explanation').open = open;
+    $('#explanation').dispatchEvent(new Event('toggle'));
+  };
+  const startOpen = async () => {
     await start();
+    setOpen(true);
+  };
+
+  it('lists nothing while the panel is closed, and lists the lines when it opens', async () => {
+    await start();
+    type('#source', 'ab+c');
+    expect(lines()).toEqual([]);
+    setOpen(true);
+    expect(lines()).toHaveLength(4);
+  });
+
+  it('keeps the lines up to date while open, and drops them when it closes', async () => {
+    await startOpen();
+    type('#source', 'ab');
+    expect(lines()).toHaveLength(1);
+    type('#source', 'a|b');
+    expect(lines()).toHaveLength(3);
+    setOpen(false);
+    expect(lines()).toEqual([]);
+    type('#source', 'abc');
+    expect(lines()).toEqual([]);
+  });
+
+  it('lists a line for each drawn box in pattern order, with the source and the explanation', async () => {
+    await startOpen();
     type('#source', 'ab+c');
     expect(lines().map((line) => line.dataset.src)).toEqual(['0-1', '1-2', '2-3', '3-4']);
     expect(lines()[2]!.textContent).toBe('+ 1 or more times');
@@ -539,7 +568,7 @@ describe('explanation panel', () => {
   };
 
   it('puts the lines of the boxes inside a box in a list of their own, which a screen reader announces', async () => {
-    await start();
+    await startOpen();
     type('#source', '(a+)');
     expect(lines().map(depth)).toEqual([0, 1, 2]);
     const lists = [...document.querySelectorAll('#explanation ol')];
@@ -549,7 +578,7 @@ describe('explanation panel', () => {
   });
 
   it('lights only the row of a line, and not the lines inside it', async () => {
-    await start();
+    await startOpen();
     type('#source', '(a+)');
     fire(lines()[0]!, 'pointerover');
     expect(lines()[0]!.classList.contains('hot')).toBe(true);
@@ -558,7 +587,7 @@ describe('explanation panel', () => {
   });
 
   it('lists an atom, then the contents of a group, then its quantifiers, so that a quantifier does not read as part of the contents', async () => {
-    await start();
+    await startOpen();
     type('#source', 'a{2,3}+');
     expect(lines().map((line) => `${line.dataset.src}@${depth(line)}`)).toEqual(['0-1@0', '1-6@1', '6-7@1']);
     type('#source', '(?:ab)+c');
@@ -571,7 +600,7 @@ describe('explanation panel', () => {
   });
 
   it('shows the source as text, and gives a comment no line', async () => {
-    await start();
+    await startOpen();
     type('#flags', 'x');
     type('#source', 'a<b> # note');
     expect(lines().map((line) => line.querySelector('code')!.textContent)).toEqual(['a<b>']);
@@ -579,7 +608,7 @@ describe('explanation panel', () => {
   });
 
   it('is hidden while no diagram is drawn', async () => {
-    await start();
+    await startOpen();
     type('#source', 'a');
     expect($<HTMLElement>('#explanation').hidden).toBe(false);
     type('#source', '(');
@@ -590,7 +619,7 @@ describe('explanation panel', () => {
   });
 
   it('lights the box and the characters of a line under the pointer', async () => {
-    await start();
+    await startOpen();
     type('#source', 'ab+c');
     fire(lines()[2]!, 'pointerover');
     expect(hot().sort()).toEqual(['G:2-3', 'LI:2-3']);
@@ -601,7 +630,7 @@ describe('explanation panel', () => {
   });
 
   it('keeps the box and the characters of a line that a tap lit', async () => {
-    await start();
+    await startOpen();
     type('#source', 'ab+c');
     fire(lines()[2]!, 'pointerover');
     fire($('#explanation'), 'pointerleave');
@@ -611,14 +640,14 @@ describe('explanation panel', () => {
   });
 
   it('lights the line of a box under the pointer', async () => {
-    await start();
+    await startOpen();
     type('#source', 'ab+c');
     fire($('#diagram [data-src="3-4"]'), 'pointerover');
     expect(hot().sort()).toEqual(['G:3-4', 'LI:3-4']);
   });
 
   it('lights nothing for a pointer over the heading of the panel', async () => {
-    await start();
+    await startOpen();
     type('#source', 'ab+c');
     fire(lines()[0]!, 'pointerover');
     fire($('#explanation summary'), 'pointerover');

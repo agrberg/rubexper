@@ -312,7 +312,7 @@ test('a key that leaves the caret in its box does not pan the diagram back to it
 test('a line of the explanation lights its box and its characters', async ({ page }) => {
   await page.goto('');
   await page.locator('#source').fill(String.raw`(?<year>\d{4})-\h+`);
-  await expect(page.locator('#explanation li').first()).toBeHidden();
+  await expect(page.locator('#explanation li')).toHaveCount(0);
   await page.getByText('Explanation', { exact: true }).click();
   await expect(page.locator('#explanation li').first()).toBeVisible();
 

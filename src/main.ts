@@ -84,6 +84,7 @@ const followCaret = linkSource(
   diagram,
   explanation,
 );
+explanation.addEventListener('toggle', fillPanel);
 const PHONE_WIDTH = '(max-width: 600px)';
 // jsdom has no `matchMedia`.
 let vertical = window.matchMedia?.(PHONE_WIDTH).matches ?? false;
@@ -151,11 +152,18 @@ function openTestBox(): Promise<TestBox | undefined> {
   return testBox;
 }
 
+// A closed panel holds no lines, so the page does not grow with a list that nobody reads.
+function fillPanel(): void {
+  const list = explanation.querySelector('ol')!;
+  if (explanation.open) fillExplanation(list, diagram, sourceInput.value);
+  else list.replaceChildren();
+}
+
 function showDiagram(svg: string): void {
   currentSvg = svg;
   diagram.innerHTML = svg;
   explanation.hidden = svg === '';
-  fillExplanation(explanation.querySelector('ol')!, diagram, sourceInput.value);
+  fillPanel();
   diagramFrame.hidden = svg === '';
   followCaret();
   refreshDiagramBox();
