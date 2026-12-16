@@ -634,3 +634,17 @@ details p {
     display: inline-flex;
   }
 }
+
+/* Forced colors drop backgrounds and shadows, and they would show the text of the mirror over the text of the input. */
+@media (forced-colors: active) {
+  .source-mirror {
+    forced-color-adjust: none;
+  }
+  .source-mirror mark {
+    background: transparent;
+    outline: 2px solid Highlight;
+  }
+  #explanation li.hot > .row {
+    outline: 2px solid Highlight;
+  }
+}

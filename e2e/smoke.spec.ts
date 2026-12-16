@@ -265,6 +265,35 @@ test('the mark in the input and the lit line of the explanation draw a bar, so t
   await expect(page.locator('#explanation li:not(.hot) > .row').first()).toHaveCSS('box-shadow', 'none');
 });
 
+test('with forced colors, the mark, the lit line, and the lit box use system colors that outlines and strokes show', async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('');
+  await page.locator('#source').fill(String.raw`\n\t`);
+  await page.locator('#source').blur();
+  await page.getByText('Explanation', { exact: true }).click();
+  await page.locator('#diagram [data-src="0-2"]').hover();
+
+  await expect(page.locator('.source-mirror')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('.source-mirror mark')).toHaveCSS('outline-style', 'solid');
+  await expect(page.locator('#explanation li.hot > .row')).toHaveCSS('outline-style', 'solid');
+
+  const stroke = (selector: string) =>
+    page.locator(selector).evaluate((node) => node.ownerDocument.defaultView!.getComputedStyle(node).stroke);
+  expect(await stroke('#diagram [data-src="0-2"] > .node')).not.toBe(await stroke('#diagram [data-src="2-4"] > .node'));
+
+  await page.locator('#source').fill(String.raw`^\n`);
+  await page.locator('#source').blur();
+  await page.mouse.move(0, 0);
+  await page.locator('#diagram [data-src="0-1"]').hover();
+  await expect(page.locator('#diagram .hot')).toHaveAttribute('data-src', '0-1');
+  const litAnchor = await stroke('#diagram [data-src="0-1"] > .node');
+  await page.locator('#diagram [data-src="1-3"]').hover();
+  await expect(page.locator('#diagram .hot')).toHaveAttribute('data-src', '1-3');
+  expect(litAnchor).toBe(await stroke('#diagram [data-src="1-3"] > .node'));
+});
+
 // macOS moves a caret to the ends of a line with Command and an arrow, and Home and End scroll the page there.
 const START_KEY = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home';
 const END_KEY = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End';

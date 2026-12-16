@@ -48,6 +48,7 @@ ${CAPTURE_COLORS.map(
   .hot > .node, .hot > .frame { stroke-width: 3.5; }
   .hot > .rail { stroke-width: 3.5; }
   .hot > .node.anchor { stroke: ${C.anchor.lit}; }
+  @media (forced-colors: active) { .hot > .node, .hot > .node.anchor, .hot > .frame, .hot > .rail { stroke: Highlight; } }
 `;
 
 /** The name that a screen reader reads for the whole diagram. */
