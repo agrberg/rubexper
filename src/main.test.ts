@@ -317,3 +317,67 @@ describe('diagram layout', () => {
     });
   });
 });
+
+describe('hover link', () => {
+  const marked = () => document.querySelector('.source-mirror mark')?.textContent ?? null;
+  const box = (range: string) => $(`#diagram [data-src="${range}"]`);
+  const fire = (target: Element, type: string, init: object = {}) =>
+    target.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), init));
+
+  it('marks the characters of the box under the pointer, and clears them when the pointer leaves', async () => {
+    await start();
+    type('#source', 'ab+c');
+    fire(box('1-3'), 'pointerover');
+    expect(marked()).toBe('b+');
+    expect(box('1-3').classList.contains('hot')).toBe(true);
+
+    fire($('#diagram'), 'pointerleave');
+    expect(marked()).toBeNull();
+    expect(box('1-3').classList.contains('hot')).toBe(false);
+  });
+
+  it('moves the mark from one box to the next', async () => {
+    await start();
+    type('#source', 'ab+c');
+    fire(box('1-3'), 'pointerover');
+    fire(box('3-4'), 'pointerover');
+    expect(marked()).toBe('c');
+    expect(box('1-3').classList.contains('hot')).toBe(false);
+  });
+
+  it('marks nothing for a pointer over the background of the diagram', async () => {
+    await start();
+    type('#source', 'ab');
+    fire(box('0-2'), 'pointerover');
+    fire($('#diagram .bg'), 'pointerover');
+    expect(marked()).toBeNull();
+    expect(document.querySelector('#diagram .hot')).toBeNull();
+  });
+
+  it('keeps the mark after a tap lifts, and clears it on a tap outside the diagram', async () => {
+    await start();
+    type('#source', 'ab+c');
+    fire(box('3-4'), 'pointerover', { pointerType: 'touch' });
+    box('3-4').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fire($('#diagram'), 'pointerleave', { pointerType: 'touch' });
+    expect(marked()).toBe('c');
+
+    $('#source').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(marked()).toBeNull();
+  });
+
+  it('clears the mark when the pattern changes', async () => {
+    await start();
+    type('#source', 'ab');
+    fire(box('0-2'), 'pointerover');
+    type('#source', 'abc');
+    expect(marked()).toBeNull();
+  });
+
+  it('keeps the characters of the pattern readable under the mark', async () => {
+    await start();
+    type('#source', 'a<b');
+    fire(box('0-3'), 'pointerover');
+    expect($('.source-mirror').textContent).toBe('a<b');
+  });
+});

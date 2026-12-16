@@ -13,6 +13,7 @@ import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
 import { renderSvg } from './render/svg.ts';
+import { linkSource } from './source-link.ts';
 import type { TestBox } from './tests-box.ts';
 import { shareLink, decodeLink, locationHash, type RegexInput } from './url.ts';
 
@@ -25,7 +26,10 @@ app.innerHTML = `
   <section id="workspace">
   <form id="form">
     <span class="slash">/</span>
-    <input id="source" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
+    <span class="source-field">
+      <span class="source-mirror" aria-hidden="true"></span>
+      <input id="source" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
+    </span>
     <span class="slash">/</span>
     <input id="flags" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
   </form>
@@ -67,6 +71,7 @@ const diagram = app.querySelector<HTMLDivElement>('#diagram')!;
 const diagramFrame = app.querySelector<HTMLDivElement>('#diagram-frame')!;
 const orientationButton = app.querySelector<HTMLButtonElement>('#toggle-orientation')!;
 const refreshDiagramBox = watchDiagramBox(diagram);
+const clearSourceLink = linkSource(app, sourceInput, app.querySelector<HTMLElement>('.source-mirror')!, diagram);
 const PHONE_WIDTH = '(max-width: 600px)';
 // jsdom has no `matchMedia`.
 let vertical = window.matchMedia?.(PHONE_WIDTH).matches ?? false;
@@ -135,6 +140,7 @@ function openTestBox(): Promise<TestBox | undefined> {
 }
 
 function showDiagram(svg: string): void {
+  clearSourceLink();
   currentSvg = svg;
   diagram.innerHTML = svg;
   diagramFrame.hidden = svg === '';

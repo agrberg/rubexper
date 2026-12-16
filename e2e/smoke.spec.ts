@@ -136,3 +136,42 @@ for (const pageName of ['', 'docs.html']) {
     expect(await notices.body()).toEqual(readFileSync(NOTICES_PATH));
   });
 }
+
+test('a box under the pointer marks its characters in the pattern input, behind the text', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#source').fill('ab+c');
+  await page.locator('#diagram [data-src="1-2"]').hover();
+  const mark = page.locator('.source-mirror mark');
+  await expect(mark).toHaveText('b');
+
+  const [markBox, inputBox] = [await mark.boundingBox(), await page.locator('#source').boundingBox()];
+  expect(markBox!.y).toBeGreaterThanOrEqual(inputBox!.y);
+  expect(markBox!.y + markBox!.height).toBeLessThanOrEqual(inputBox!.y + inputBox!.height);
+
+  await page.mouse.move(0, 0);
+  await expect(mark).toHaveCount(0);
+});
+
+test('a long pattern keeps the mark under its characters while the input scrolls', async ({ page }) => {
+  await page.goto('');
+  const source = String.raw`${'x'.repeat(120)}\d`;
+  await page.locator('#source').fill(source);
+  await page.locator('#diagram [data-src="120-122"]').hover();
+  const mark = page.locator('.source-mirror mark');
+  await expect(mark).toHaveText(String.raw`\d`);
+  const [markBox, inputBox] = [await mark.boundingBox(), await page.locator('#source').boundingBox()];
+  expect(markBox!.x).toBeGreaterThanOrEqual(inputBox!.x);
+  expect(markBox!.x + markBox!.width).toBeLessThanOrEqual(inputBox!.x + inputBox!.width);
+});
+
+test('a pointer inside the dashed frame of a group lights the group, not only its edge', async ({ page }) => {
+  await page.goto('');
+  const source = page.locator('#source');
+  await source.fill(String.raw`a(\d\d)`);
+  await source.blur();
+  await expect(page.locator('#diagram .hot')).toHaveCount(0);
+  const frame = (await page.locator('#diagram [data-src="1-7"] > .frame').boundingBox())!;
+  await page.mouse.move(frame.x + 8, frame.y + 8);
+  await expect(page.locator('#diagram .hot')).toHaveAttribute('data-src', '1-7');
+  await expect(page.locator('.source-mirror mark')).toHaveText(String.raw`(\d\d)`);
+});

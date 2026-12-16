@@ -215,3 +215,10 @@ describe('source ranges on boxes', () => {
     expect(ranges(renderSvg(tree, '', true))).toEqual([]);
   });
 });
+
+describe('lit box style', () => {
+  it('changes the color of a lit anchor, whose fill and stroke are the same color', () => {
+    const svg = renderSvg(parse('^'));
+    expect(svg).toMatch(/\.hot > \.node\.anchor \{ stroke: #fda5d5; \}/);
+  });
+});

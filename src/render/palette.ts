@@ -28,7 +28,7 @@ export const COLORS = {
   literal: { fill: night.void, stroke: cyan.bright, text: cyan.pale },
   escape: { fill: night.void, stroke: violet.base, text: violet.pale },
   class: { fill: night.void, stroke: green.base, text: green.pale },
-  anchor: { fill: magenta.base, stroke: magenta.base, text: night.void },
+  anchor: { fill: magenta.base, stroke: magenta.base, lit: magenta.pale, text: night.void },
   range: { fill: night.panel, stroke: cyan.base },
   caption: cyan.bright,
   group: { stroke: yellow.base, caption: yellow.bright },

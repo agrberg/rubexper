@@ -37,7 +37,7 @@ const STYLE = `
   .caption.assertion { fill: ${C.assertion.caption}; }
   .caption.charset { fill: ${C.oneOf.caption}; }
   .caption.negated { fill: ${C.noneOf.caption}; }
-  .frame { fill: none; stroke: ${C.group.stroke}; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame { fill: none; stroke: ${C.group.stroke}; stroke-width: 1.5; stroke-dasharray: 5 3; pointer-events: visible; }
 ${CAPTURE_COLORS.map(
   (color, index) => `  .frame.capture-${index} { stroke: ${color.stroke}; }
   .caption.capture-${index} { fill: ${color.caption}; }`,
@@ -45,6 +45,9 @@ ${CAPTURE_COLORS.map(
   .frame.assertion { stroke: ${C.assertion.stroke}; }
   .frame.charset { stroke: ${C.oneOf.stroke}; stroke-dasharray: none; fill: ${C.oneOf.fill}; }
   .frame.negated { stroke: ${C.noneOf.stroke}; fill: ${C.noneOf.fill}; }
+  .hot > .node, .hot > .frame { stroke-width: 3.5; }
+  .hot > .rail { stroke-width: 3.5; }
+  .hot > .node.anchor { stroke: ${C.anchor.lit}; }
 `;
 
 function renderVerticalSvg(root: Seq, flags: string): string {

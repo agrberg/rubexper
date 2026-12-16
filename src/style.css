@@ -140,7 +140,34 @@ input:focus {
   outline-offset: 0;
   border-color: var(--cyan-base);
 }
+.source-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.source-mirror {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid transparent;
+  font:
+    1rem ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+}
+.source-mirror mark {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--cyan-base) 25%, transparent);
+  color: transparent;
+}
 #source {
+  position: relative;
   flex: 1;
   min-width: 0;
 }
