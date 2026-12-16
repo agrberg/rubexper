@@ -40,11 +40,10 @@ const text = (label: string, x: number, y: number, cls: string): string =>
   `<text class="${cls}" x="${x}" y="${y}">${escapeXml(label)}</text>`;
 
 class Layout {
-  private captures = 0;
-  private readonly namedGroups: boolean;
+  private readonly captureNumber: Map<Node, number>;
 
   constructor(root: Seq) {
-    this.namedGroups = containsNamedGroup(root);
+    this.captureNumber = captureNumbers(root);
   }
 
   seq(items: Node[]): Box {
@@ -148,8 +147,7 @@ class Layout {
 
   private group(node: Extract<Node, { k: 'group' }>): Box {
     if (node.t === 'options_switch') return leaf(groupLabel(node.t, node.s, null), 'anchor');
-    let number: number | null = null;
-    if (node.t === 'named' || (node.t === 'capture' && !this.namedGroups)) number = ++this.captures;
+    const number = this.captureNumber.get(node) ?? null;
     const inner = this.seq(node.c);
     const label = groupLabel(node.t, node.s, number);
     if (!label) return inner;
@@ -187,9 +185,22 @@ class Layout {
   }
 }
 
-export function containsNamedGroup(node: Node): boolean {
+function containsNamedGroup(node: Node): boolean {
   if (node.k === 'group' && node.t === 'named') return true;
   return 'c' in node && node.c.some(containsNamedGroup);
+}
+
+/** The number of each group that captures, in the order that Ruby counts them. Once a pattern has a named group, plain groups do not capture. */
+export function captureNumbers(root: Node): Map<Node, number> {
+  const named = containsNamedGroup(root);
+  const numbers = new Map<Node, number>();
+  const visit = (node: Node): void => {
+    if (node.k === 'group' && (node.t === 'named' || (node.t === 'capture' && !named)))
+      numbers.set(node, numbers.size + 1);
+    if ('c' in node) node.c.forEach(visit);
+  };
+  visit(root);
+  return numbers;
 }
 
 const mergedSpans = new WeakMap<Node, Span>();

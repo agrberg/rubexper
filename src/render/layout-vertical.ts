@@ -7,7 +7,7 @@ import {
   GAP,
   LABEL_H,
   PAD,
-  containsNamedGroup,
+  captureNumbers,
   escapeXml,
   leaf,
   mergeLiterals,
@@ -44,11 +44,10 @@ const haloCaption = (label: string, x: number, y: number, cls: string): string =
   `<text class="${cls}" x="${x}" y="${y}" stroke="${COLORS.background}" stroke-width="5" paint-order="stroke">${escapeXml(label)}</text>`;
 
 class VLayout {
-  private captures = 0;
-  private readonly namedGroups: boolean;
+  private readonly captureNumber: Map<Node, number>;
 
   constructor(root: Seq) {
-    this.namedGroups = containsNamedGroup(root);
+    this.captureNumber = captureNumbers(root);
   }
 
   seq(items: Node[]): VBox {
@@ -153,8 +152,7 @@ class VLayout {
 
   private group(node: Extract<Node, { k: 'group' }>): VBox {
     if (node.t === 'options_switch') return vleaf(groupLabel(node.t, node.s, null), 'anchor');
-    let number: number | null = null;
-    if (node.t === 'named' || (node.t === 'capture' && !this.namedGroups)) number = ++this.captures;
+    const number = this.captureNumber.get(node) ?? null;
     const inner = this.seq(node.c);
     const label = groupLabel(node.t, node.s, number);
     if (!label) return inner;
