@@ -19,6 +19,14 @@ describe('CONSTRUCTS', () => {
     expect(decodeHash(encodeHash({ source, flags }))).toEqual({ source, flags });
   });
 
+  it.each(CASES)('%s draws no box with a bare source text for a tooltip', (_title, { source, flags }) => {
+    const titles = [...renderSvg(parse(source, flags), flags).matchAll(/<title>([^<]*)<\/title>/g)].map(
+      (match) => match[1]!,
+    );
+    expect(titles.length).toBeGreaterThan(0);
+    for (const title of titles) expect(title).toMatch(/^[a-z0-9“]/i);
+  });
+
   it('uses a unique title and some text for each construct', () => {
     expect(new Set(CONSTRUCTS.map((construct) => construct.title)).size).toBe(CONSTRUCTS.length);
     for (const construct of CONSTRUCTS) expect(construct.text.trim()).not.toBe('');
