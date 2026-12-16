@@ -125,3 +125,9 @@ function optionsLabel(opener: string): string {
   const parts = [on && `on: ${on}`, off && `off: ${off}`].filter(Boolean);
   return `options ${parts.join(', ')}`.trim();
 }
+
+/** `subject` is the condition as written, such as `(1)` or `(<name>)`. */
+export function conditionLabel(subject: string): string {
+  const named = /^\((?:<(.*)>|'(.*)')\)$/.exec(subject);
+  return `if group ${named ? `“${named[1] ?? named[2]}”` : subject.slice(1, -1)} matched`;
+}

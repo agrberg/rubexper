@@ -1,7 +1,7 @@
 import type { Node, Seq } from '../parser/ast.ts';
 import { spanOf, type Span } from '../parser/parser.ts';
 import { captureIndex } from './palette.ts';
-import { groupLabel, leafLabel, quantifierLabel } from './labels.ts';
+import { conditionLabel, groupLabel, leafLabel, quantifierLabel } from './labels.ts';
 
 /** A drawn fragment. `svg` is in local coordinates; `mid` is the y of the rail that enters and leaves it. */
 export interface Box {
@@ -158,8 +158,7 @@ class Layout {
   private conditional(node: Extract<Node, { k: 'cond'; t: 'open' }>): Box {
     const [condition, ...branches] = node.c;
     const subject = condition!.k === 'cond' && condition!.t === 'condition' ? condition!.s : '';
-    const named = /^\((?:<(.*)>|'(.*)')\)$/.exec(subject);
-    const label = `if group ${named ? `“${named[1] ?? named[2]}”` : subject.slice(1, -1)} matched`;
+    const label = conditionLabel(subject);
     const labels = ['then', 'else'];
     const parts = branches.map((branch, i) => framed(this.node(branch), labels[i]!, 'frame'));
     return framed(stack(parts), label, 'frame');
