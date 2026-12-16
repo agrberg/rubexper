@@ -32,6 +32,24 @@ const GROUP_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ['(?~', 'absence'],
 ];
 
+export type Span = readonly [start: number, end: number];
+
+// Ranges stay outside the AST so that its JSON still matches spec/support/normalize.rb.
+const spans = new WeakMap<Node, Span>();
+
+/** The `[start, end)` UTF-16 range of `node` in the source that `parse` read, or undefined for a node that `parse` did not build. */
+export const spanOf = (node: Node): Span | undefined => spans.get(node);
+
+const quantifierSpans = new WeakMap<Node, Span>();
+
+/** The `[start, end)` range of only the quantifier characters of a `q` node, such as the `+` of `a+`. */
+export const quantifierSpanOf = (node: Node): Span | undefined => quantifierSpans.get(node);
+
+function mark<T extends Node>(node: T, start: number, end: number): T {
+  spans.set(node, [start, end]);
+  return node;
+}
+
 type RefKind = 'backref' | 'call' | 'condition';
 interface PendingRef {
   kind: RefKind;
@@ -60,7 +78,7 @@ class Parser {
     const branches = this.parseBranches();
     if (this.pos < this.src.length) this.fail('unmatched close parenthesis');
     this.validateRefs();
-    return { k: 'seq', c: fold(branches) };
+    return mark({ k: 'seq', c: fold(branches) }, 0, this.src.length);
   }
 
   private fail(message: string, position = this.pos): never {
@@ -76,13 +94,18 @@ class Parser {
     return pattern.exec(this.src);
   }
 
-  private parseBranches(): Node[][] {
-    const branches = [this.parseSeq()];
+  private parseBranches(): Seq[] {
+    const branches = [this.parseBranch()];
     while (this.peek() === '|') {
       this.pos++;
-      branches.push(this.parseSeq());
+      branches.push(this.parseBranch());
     }
     return branches;
+  }
+
+  private parseBranch(): Seq {
+    const start = this.pos;
+    return mark({ k: 'seq', c: this.parseSeq() }, start, this.pos);
   }
 
   private parseSeq(): Node[] {
@@ -103,7 +126,7 @@ class Parser {
       } else if (c === '#') {
         const end = this.src.indexOf('\n', this.pos);
         const stop = end === -1 ? this.src.length : end;
-        items.push({ k: 'comment', s: this.src.slice(this.pos, stop) });
+        items.push(mark({ k: 'comment', s: this.src.slice(this.pos, stop) }, this.pos, stop));
         this.pos = stop;
       } else {
         return;
@@ -120,12 +143,15 @@ class Parser {
   }
 
   private parseQuantified(): Node {
+    const start = this.pos;
     let node = this.parseAtom();
     for (;;) {
       this.skipExtendedWhitespace();
+      const quantifierStart = this.pos;
       const quantifier = this.tryQuantifier();
       if (!quantifier) return node;
-      node = { k: 'q', ...quantifier, c: [node] };
+      node = mark({ k: 'q', ...quantifier, c: [node] }, start, this.pos);
+      quantifierSpans.set(node, [quantifierStart, this.pos]);
     }
   }
 
@@ -156,6 +182,11 @@ class Parser {
   }
 
   private parseAtom(): Node {
+    const start = this.pos;
+    return mark(this.parseAtomBody(), start, this.pos);
+  }
+
+  private parseAtomBody(): Node {
     const c = this.peek()!;
     switch (c) {
       case '(':
@@ -269,8 +300,8 @@ class Parser {
     if (branches.length > 2) this.fail('invalid conditional pattern', start);
     this.closeGroup(start);
     this.extended = outerExtended;
-    const conditionNode: Node = { k: 'cond', t: 'condition', s: label!, c: [] };
-    return { k: 'cond', t: 'open', c: [conditionNode, ...branches.map((c): Node => ({ k: 'seq', c }))] };
+    const conditionNode = mark<Node>({ k: 'cond', t: 'condition', s: label!, c: [] }, start + 2, start + text.length);
+    return { k: 'cond', t: 'open', c: [conditionNode, ...branches] };
   }
 
   private parseSet(): Node {
@@ -278,8 +309,10 @@ class Parser {
     this.pos++;
     const neg = this.peek() === '^';
     if (neg) this.pos++;
-    const parts: Node[][] = [];
+    const parts: Seq[] = [];
     let items: Node[] = [];
+    const bodyStart = this.pos;
+    let partStart = bodyStart;
     let first = true;
     for (;;) {
       const c = this.peek();
@@ -290,8 +323,9 @@ class Parser {
       }
       first = false;
       if (this.src.startsWith('&&', this.pos)) {
+        parts.push(mark({ k: 'seq', c: items }, partStart, this.pos));
         this.pos += 2;
-        parts.push(items);
+        partStart = this.pos;
         items = [];
       } else if (c === '[') {
         items.push(this.parseNestedSet());
@@ -299,27 +333,25 @@ class Parser {
         items.push(this.parseSetItem());
       }
     }
+    const bodyEnd = this.pos;
     this.pos++;
-    if (parts.length === 0) return { k: 'set', t: 'character', neg, c: items };
-    parts.push(items);
-    const intersection: Node = {
-      k: 'set',
-      t: 'intersection',
-      neg: false,
-      c: parts.map((c): Node => ({ k: 'seq', c })),
-    };
-    return { k: 'set', t: 'character', neg, c: [intersection] };
+    if (parts.length === 0) return mark({ k: 'set', t: 'character', neg, c: items }, start, this.pos);
+    parts.push(mark({ k: 'seq', c: items }, partStart, bodyEnd));
+    const intersection = mark<Node>({ k: 'set', t: 'intersection', neg: false, c: parts }, bodyStart, bodyEnd);
+    return mark({ k: 'set', t: 'character', neg, c: [intersection] }, start, this.pos);
   }
 
   private parseNestedSet(): Node {
     const posix = this.matchHere(/\[:(\^?)(\w+):\]/y);
     if (!posix) return this.parseSet();
     if (!POSIX_NAMES.has(posix[2]!)) this.fail('invalid POSIX bracket type');
+    const start = this.pos;
     this.pos += posix[0].length;
-    return { k: 'posix', s: posix[0] };
+    return mark({ k: 'posix', s: posix[0] }, start, this.pos);
   }
 
   private parseSetItem(): Node {
+    const from = this.pos;
     const start = this.parseSetChar();
     const isRangeStart = start.k === 'lit' || start.k === 'esc';
     if (!isRangeStart || this.peek() !== '-') return start;
@@ -331,14 +363,15 @@ class Parser {
     const low = codePointOf(start);
     const high = codePointOf(end);
     if (low !== undefined && high !== undefined && low > high) this.fail('empty range in char class');
-    return { k: 'set', t: 'range', neg: false, c: [start, end] };
+    return mark({ k: 'set', t: 'range', neg: false, c: [start, end] }, from, this.pos);
   }
 
   private parseSetChar(): Node {
+    const start = this.pos;
     const c = this.peek()!;
-    if (c === '\\') return this.parseEscape(true);
+    if (c === '\\') return mark(this.parseEscape(true), start, this.pos);
     this.pos += c.length;
-    return { k: 'lit', s: c };
+    return mark({ k: 'lit', s: c }, start, this.pos);
   }
 
   private parseEscape(inSet: boolean): Node {
@@ -465,9 +498,11 @@ class Parser {
   }
 }
 
-function fold(branches: Node[][]): Node[] {
-  if (branches.length === 1) return branches[0]!;
-  return [{ k: 'alt', c: branches.map((c): Seq => ({ k: 'seq', c })) }];
+function fold(branches: Seq[]): Node[] {
+  if (branches.length === 1) return branches[0]!.c;
+  const [start] = spans.get(branches[0]!)!;
+  const [, end] = spans.get(branches[branches.length - 1]!)!;
+  return [mark({ k: 'alt', c: branches }, start, end)];
 }
 
 function codePointOf(node: Node): number | undefined {

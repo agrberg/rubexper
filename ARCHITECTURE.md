@@ -20,6 +20,7 @@ input (source + flags)
 - Validation that Ruby does at compile time happens in the parser: range order, reference targets (`validateRefs`), and fixed width in lookbehind (`checkLookbehind`).
 - `parser/properties.ts` lists every `\p{…}` name that Ruby accepts. It is generated. Do not edit it by hand. See "Generated files" below.
 - Every error is a `RegexSyntaxError` with a `position`. The page shows the message and the position.
+- `spanOf(node)` returns the `[start, end)` range of a node in the source, in UTF-16 units. `quantifierSpanOf(node)` returns the range of only the quantifier characters of a `q` node. The ranges live in a `WeakMap` and not in the AST, so the conformance JSON does not change. A node that `parse` did not build has no range.
 
 ## AST
 
