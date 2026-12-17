@@ -8,6 +8,8 @@ import type { RegexInput } from './url.ts';
 export interface TestBox {
   setRegex(input: RegexInput): void;
   setRows(rows: string[]): void;
+  /** Lights the text and the list item of capture group `number` in every row. `null` clears the light. */
+  lightGroup(number: number | null): void;
 }
 
 interface Options {
@@ -37,13 +39,14 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
   let texts: string[] = [];
   let view: Row[] = [];
   let generation = 0;
+  let litGroup: number | null = null;
 
   function showError(message: string | null): void {
     errorBox.hidden = message === null;
     errorBox.textContent = message;
   }
 
-  function paintSegment({ text, group, inMatch }: Segment): string | HTMLElement {
+  function paintSegment({ text, group, covers, inMatch }: Segment): string | HTMLElement {
     if (group === null && !inMatch) return text;
     const mark = document.createElement('mark');
     mark.textContent = text;
@@ -51,6 +54,7 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
     if (group !== null) {
       const color = CAPTURE_COLORS[captureIndex(group)]!;
       mark.classList.add('group');
+      mark.dataset.covers = covers.map((index) => index + 1).join(' ');
       mark.classList.toggle('outside', !inMatch);
       mark.style.setProperty('--group-stroke', color.stroke);
       mark.style.setProperty('--group-caption', color.caption);
@@ -73,6 +77,7 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
       groups.className = 'groups';
       for (const [index, { label, value }] of outcome.groups.entries()) {
         const item = document.createElement('li');
+        item.dataset.group = String(index + 1);
         const color = CAPTURE_COLORS[captureIndex(index)]!;
         item.style.setProperty('--group-stroke', color.stroke);
         item.style.setProperty('--group-caption', color.caption);
@@ -91,6 +96,16 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
     }
   }
 
+  function isLit({ dataset }: HTMLElement): boolean {
+    const lit = String(litGroup);
+    return dataset.group === lit || (dataset.covers?.split(' ').includes(lit) ?? false);
+  }
+
+  function applyLight(scope: ParentNode): void {
+    for (const part of scope.querySelectorAll<HTMLElement>('[data-group], [data-covers]'))
+      part.classList.toggle('hot', litGroup !== null && isLit(part));
+  }
+
   function paint(index: number): void {
     const row = view[index]!;
     const text = texts[index]!;
@@ -101,6 +116,7 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
     row.detail.replaceChildren();
     if (!shown || text === '') return;
     paintDetail(row, shown);
+    applyLight(row.item);
     if ('timedOut' in shown) {
       row.status.textContent = '⏱';
     } else if ('matched' in shown) {
@@ -194,6 +210,10 @@ export function mountTestBox(root: HTMLElement, { input, rows: initialRows, onCh
     setRegex(next) {
       regex = next;
       void runAll();
+    },
+    lightGroup(number) {
+      litGroup = number;
+      applyLight(list);
     },
     setRows(next) {
       texts = next.length > 0 ? [...next] : [''];

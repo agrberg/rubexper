@@ -8,7 +8,8 @@ const addWindowListener = vi.spyOn(window, 'addEventListener');
 const writeText = vi.fn<(text: string) => Promise<void>>();
 const setRegex = vi.fn();
 const setRows = vi.fn();
-const mountTestBox = vi.fn<typeof RealMountTestBox>(() => ({ setRegex, setRows }));
+const lightGroup = vi.fn();
+const mountTestBox = vi.fn<typeof RealMountTestBox>(() => ({ setRegex, setRows, lightGroup }));
 
 const LINK = { source: 'a', flags: '' };
 
@@ -36,6 +37,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   setRegex.mockClear();
   setRows.mockClear();
+  lightGroup.mockClear();
   mountTestBox.mockClear();
   vi.doMock('./tests-box.ts', () => ({ mountTestBox }));
   writeText.mockReset().mockResolvedValue(undefined);
@@ -687,5 +689,94 @@ describe('explanation panel', () => {
     fire(row(lines()[0]!), 'pointerover');
     fire($('#explanation summary'), 'pointerover');
     expect(hot()).toEqual([]);
+  });
+});
+
+describe('group link', () => {
+  const box = (range: string) => $(`#diagram [data-src="${range}"]`);
+  const fire = (target: Element, type: string) => target.dispatchEvent(new Event(type, { bubbles: true }));
+  // The mocked test box draws nothing, so the page gets the list items that a real row draws.
+  const item = (group: number) => {
+    $('#tests-body').insertAdjacentHTML('beforeend', `<ul class="groups"><li data-group="${group}">g</li></ul>`);
+    return $(`#tests-body li[data-group="${group}"]`);
+  };
+  const lit = () => vi.advanceTimersByTimeAsync(0);
+  const start2 = async () => {
+    await start(locationHash({ source: '(a)(?:b)(c)', flags: '' }, ['x']));
+    await mounted();
+  };
+
+  it('lights the group in the rows when its box is lit, and clears it for a box that does not capture', async () => {
+    await start2();
+    fire(box('8-11'), 'pointerover');
+    await lit();
+    expect(lightGroup).toHaveBeenLastCalledWith(2);
+
+    fire(box('3-8'), 'pointerover');
+    await lit();
+    expect(lightGroup).toHaveBeenLastCalledWith(null);
+  });
+
+  it('lights the box and the pattern characters of the group item under the pointer', async () => {
+    await start2();
+    fire(item(2), 'pointerover');
+    await lit();
+    expect(box('8-11').classList.contains('hot')).toBe(true);
+    expect(document.querySelector('.source-mirror mark')?.textContent).toBe('(c)');
+    expect(lightGroup).toHaveBeenLastCalledWith(2);
+  });
+
+  it('clears the light when the pointer leaves the test box', async () => {
+    await start2();
+    fire(item(1), 'pointerover');
+    fire($('#tests-body'), 'pointerleave');
+    await lit();
+    expect(box('0-3').classList.contains('hot')).toBe(false);
+    expect(lightGroup).toHaveBeenLastCalledWith(null);
+  });
+
+  it('lights nothing in the rows for a box inside a capture group', async () => {
+    await start2();
+    fire(box('1-2'), 'pointerover');
+    await lit();
+    expect(box('1-2').classList.contains('hot')).toBe(true);
+    expect(lightGroup).toHaveBeenLastCalledWith(null);
+  });
+
+  it('keeps the box lit after a tap on a group item lifts', async () => {
+    await start2();
+    const tapped = item(2);
+    fire(tapped, 'pointerover');
+    fire($('#tests-body'), 'pointerleave');
+    tapped.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await lit();
+    expect(box('8-11').classList.contains('hot')).toBe(true);
+    expect(lightGroup).toHaveBeenLastCalledWith(2);
+  });
+
+  it('falls back to the box under the caret when the pointer leaves, or points at a group item with no box', async () => {
+    await start2();
+    const input = $<HTMLInputElement>('#source');
+    input.focus();
+    input.setSelectionRange(9, 9);
+    document.dispatchEvent(new Event('selectionchange'));
+    expect(box('9-10').classList.contains('hot')).toBe(true);
+
+    fire(item(9), 'pointerover');
+    expect(box('9-10').classList.contains('hot')).toBe(true);
+
+    fire(item(1), 'pointerover');
+    fire($('#tests-body'), 'pointerleave');
+    expect(box('9-10').classList.contains('hot')).toBe(true);
+    expect(box('0-3').classList.contains('hot')).toBe(false);
+  });
+
+  it('lights nothing for a group item that has no box in the diagram', async () => {
+    await start2();
+    fire(item(9), 'pointerover');
+    await lit();
+    expect(document.querySelector('#diagram .hot')).toBeNull();
+    expect(document.querySelector('.source-mirror mark')).toBeNull();
+    expect(lightGroup).not.toHaveBeenCalledWith(9);
   });
 });

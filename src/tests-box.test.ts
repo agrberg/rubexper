@@ -260,3 +260,68 @@ describe('mountTestBox', () => {
     expect(filled!.querySelectorAll('mark.empty')).toHaveLength(0);
   });
 });
+
+describe('lightGroup', () => {
+  const GROUPS: Outcome = {
+    matched: true,
+    start: 0,
+    end: 2,
+    groups: [
+      { label: '1', value: 'a', span: [0, 1] },
+      { label: '2', value: 'b', span: [1, 2] },
+    ],
+  };
+  const lit = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('.hot')].map(
+      (part) => part.tagName + (part.dataset.group ?? part.dataset.covers),
+    );
+
+  it('lights the text and the list item of one group in every row, and only those', async () => {
+    const { root, box } = mount(['ab', 'ab']);
+    fake.pending[0]!.settle(GROUPS);
+    await settled();
+    fake.pending[1]!.settle(GROUPS);
+    await settled();
+
+    box.lightGroup(2);
+    expect(lit(root)).toEqual(['MARK2', 'LI2', 'MARK2', 'LI2']);
+  });
+
+  it('keeps the light after a new result repaints the row, and clears it for null', async () => {
+    const { root, box } = mount(['ab']);
+    box.lightGroup(1);
+    fake.pending[0]!.settle(GROUPS);
+    await settled();
+    expect(lit(root)).toEqual(['MARK1', 'LI1']);
+
+    box.lightGroup(null);
+    expect(lit(root)).toEqual([]);
+  });
+
+  it('lights all the text of an outer group, including the text that an inner group owns', async () => {
+    const { root, box } = mount(['ab']);
+    fake.pending[0]!.settle({
+      matched: true,
+      start: 0,
+      end: 2,
+      groups: [
+        { label: '1', value: 'ab', span: [0, 2] },
+        { label: '2', value: 'a', span: [0, 1] },
+      ],
+    });
+    await settled();
+
+    box.lightGroup(1);
+    expect([...root.querySelectorAll('mark.hot')].map((mark) => mark.textContent)).toEqual(['a', 'b']);
+    box.lightGroup(2);
+    expect([...root.querySelectorAll('mark.hot')].map((mark) => mark.textContent)).toEqual(['a']);
+  });
+
+  it('lights nothing for a group that the match does not have', async () => {
+    const { root, box } = mount(['ab']);
+    fake.pending[0]!.settle(GROUPS);
+    await settled();
+    box.lightGroup(7);
+    expect(lit(root)).toEqual([]);
+  });
+});

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Node } from '../parser/ast.ts';
 import { parse, spanOf } from '../parser/parser.ts';
 import { captureNumbers } from './layout.ts';
+import { renderSvg } from './svg.ts';
 
 const numbered = (source: string): string[] => {
   const found: string[] = [];
@@ -30,5 +31,29 @@ describe('captureNumbers', () => {
 
   it('numbers nothing in a pattern without groups', () => {
     expect(numbered('abc')).toEqual([]);
+  });
+});
+
+describe('data-capture', () => {
+  const captures = (source: string, vertical = false): string[] =>
+    [...renderSvg(parse(source), '', vertical).matchAll(/<g data-src="([^"]*)"[^>]*? data-capture="(\d+)"/g)].map(
+      (match) => `${match[2]}@${match[1]}`,
+    );
+
+  it('numbers the capture groups, and leaves out a group that does not capture', () => {
+    expect(captures('(a)(?:b)(c)')).toEqual(['1@0-3', '2@8-11']);
+  });
+
+  it('numbers only the named groups once the pattern has one', () => {
+    expect(captures('(?<y>a)(b)')).toEqual(['1@0-7']);
+  });
+
+  it('puts it on the group and not on a repeat or a literal that it holds', () => {
+    expect(captures('(a)+')).toEqual(['1@0-3']);
+    expect(captures('abc')).toEqual([]);
+  });
+
+  it('is the same in the vertical layout', () => {
+    expect(captures('(a)(?:b)(c)', true)).toEqual(captures('(a)(?:b)(c)'));
   });
 });
