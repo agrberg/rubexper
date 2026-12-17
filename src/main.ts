@@ -85,6 +85,8 @@ const followCaret = linkSource(
   diagram,
   explanation,
   app.querySelector<HTMLElement>('#caret-box')!,
+  app.querySelector<HTMLElement>('#tests-body')!,
+  (box) => void testBox?.then((tests) => tests?.lightGroup(Number(box?.getAttribute('data-capture')) || null)),
 );
 explanation.addEventListener('toggle', fillPanel);
 const PHONE_WIDTH = '(max-width: 600px)';

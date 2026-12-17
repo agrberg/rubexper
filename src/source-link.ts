@@ -3,6 +3,7 @@
  * A box that the pointer is over, a box that a tap pinned, or the box under the caret gets the class `hot`, and so does its line.
  * Its characters get a mark in the mirror behind the input.
  * The box under the caret also gets its explanation in `note`, a live region that a screen reader announces.
+ * A capture group item in the test box lights the box of that group, and `onHot` hears about each box that gets the light.
  * Returns a function that lights the box under the caret, or none. Call it after the diagram changes.
  */
 export function linkSource(
@@ -12,6 +13,8 @@ export function linkSource(
   diagram: HTMLElement,
   panel: HTMLElement,
   note: HTMLElement,
+  tests: HTMLElement,
+  onHot: (box: Element | null) => void,
 ) {
   let hot: Element | null = null;
   let hotLine: Element | null = null;
@@ -86,6 +89,7 @@ export function linkSource(
     hot?.classList.add('hot');
     hotLine?.classList.add('hot');
     paint();
+    onHot(hot);
   }
 
   // A line of the panel names a box that may sit out of sight in a wide diagram.
@@ -93,6 +97,14 @@ export function linkSource(
     show(box);
     if (box) scrollBoxIntoView(box);
     revealMark();
+  }
+
+  // An item of a capture group in the test box names the box of that group, if the diagram has one.
+  function showGroup(event: Event): void {
+    const item = event.target instanceof Element ? event.target.closest<HTMLElement>('.groups li[data-group]') : null;
+    const box = item && diagram.querySelector(`[data-capture="${item.dataset.group}"]`);
+    if (box) showAndReveal(box);
+    else show(boxUnderCaret());
   }
 
   function showLine(event: Event): void {
@@ -139,12 +151,15 @@ export function linkSource(
   diagram.addEventListener('pointerleave', () => show(boxUnderCaret()));
   panel.addEventListener('pointerover', showLine);
   panel.addEventListener('pointerleave', () => show(boxUnderCaret()));
+  tests.addEventListener('pointerover', showGroup);
+  tests.addEventListener('pointerleave', () => show(boxUnderCaret()));
   root.addEventListener('click', (event) => {
     const target = event.target instanceof Node ? event.target : null;
     if (target && diagram.contains(target)) {
       show(boxAt(event));
       revealMark();
     } else if (target && panel.contains(target)) showLine(event);
+    else if (target && tests.contains(target)) showGroup(event);
     else show(boxUnderCaret());
   });
   document.addEventListener('selectionchange', () => {

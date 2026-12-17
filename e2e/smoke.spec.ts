@@ -429,3 +429,29 @@ test('a line of the explanation lights its box and its characters', async ({ pag
   await expect(page.locator('.source-mirror mark')).toHaveText(String.raw`\h`);
   await expect(page.locator('#diagram .hot')).toHaveCount(1);
 });
+
+test('a group in a test row lights its box and its characters, and a group box lights its text in the row', async ({
+  page,
+}) => {
+  await page.goto('');
+  await page.locator('#source').fill('(\\d+)-(?:x)?(\\d+)');
+  await openTestBox(page);
+  await page.locator('#tests-body textarea').fill('12-34');
+  await expect(page.locator('#tests-body .groups li')).toHaveCount(2);
+
+  await page.locator('#tests-body .groups li[data-group="2"]').hover();
+  await expect(page.locator('#diagram [data-capture="2"]')).toHaveClass('hot');
+  await expect(page.locator('.source-mirror mark')).toHaveText('(\\d+)');
+  await expect(page.locator('#tests-body mark.group.hot')).toHaveText('34');
+
+  await page.mouse.move(0, 0);
+  await expect(page.locator('#tests-body .hot')).toHaveCount(0);
+
+  const frame = (await page.locator('#diagram [data-capture="1"] > .frame').boundingBox())!;
+  await page.mouse.move(frame.x + 8, frame.y + 8);
+  await expect(page.locator('#tests-body mark.group.hot')).toHaveText('12');
+  await expect(page.locator('#tests-body .groups li.hot')).toHaveCount(1);
+
+  await page.locator('#diagram [data-src="9-10"]').hover();
+  await expect(page.locator('#tests-body .hot')).toHaveCount(0);
+});

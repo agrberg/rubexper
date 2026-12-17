@@ -235,7 +235,8 @@ export function sourceGroup(node: Node, svg: string, captureNumber: number | nul
   const span = node.k === 'q' ? quantifierSpanOf(node) : rangeOf(node);
   if (!span) return svg;
   const repeat = node.k === 'q' ? ' data-repeat' : '';
-  return `<g data-src="${span[0]}-${span[1]}"${repeat}><title>${escapeXml(explain(node, captureNumber, unicode))}</title>${svg}</g>`;
+  const capture = node.k === 'group' && captureNumber !== null ? ` data-capture="${captureNumber}"` : '';
+  return `<g data-src="${span[0]}-${span[1]}"${repeat}${capture}><title>${escapeXml(explain(node, captureNumber, unicode))}</title>${svg}</g>`;
 }
 
 function emptyBox(): Box {
