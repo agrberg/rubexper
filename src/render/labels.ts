@@ -34,6 +34,7 @@ const ESCAPE_NAMES: Readonly<Record<string, string>> = {
   v: 'vertical tab',
   a: 'bell',
   e: 'escape',
+  b: 'backspace',
 };
 
 export function leafLabel(node: Node): string {
@@ -82,7 +83,7 @@ function propertyLabel(source: string): string {
 function referenceLabel(source: string, verb: 'group' | 'call'): string {
   const target = /^\\[kg][<'](.*)[>']$/.exec(source)?.[1] ?? source.slice(1);
   if (verb === 'call') return target === '0' ? 'call whole pattern' : `call group ${target}`;
-  return `same as group ${target}`;
+  return `same text as group ${target}`;
 }
 
 export function quantifierLabel(min: number, max: number | null): string {
@@ -110,11 +111,11 @@ export function groupLabel(type: string, opener: string, captureNumber: number |
     case 'nlookbehind':
       return 'negative lookbehind';
     case 'absence':
-      return 'absence: anything but';
+      return 'text without';
     case 'options':
       return optionsLabel(opener);
     case 'options_switch':
-      return `${optionsLabel(opener)} until end of group`;
+      return `${optionsLabel(opener)} until end of group or pattern`;
     default:
       return '';
   }
@@ -125,3 +126,51 @@ function optionsLabel(opener: string): string {
   const parts = [on && `on: ${on}`, off && `off: ${off}`].filter(Boolean);
   return `options ${parts.join(', ')}`.trim();
 }
+
+/** `subject` is the condition as written, such as `(1)` or `(<name>)`. */
+export function conditionLabel(subject: string): string {
+  const named = /^\((?:<(.*)>|'(.*)')\)$/.exec(subject);
+  return `if group ${named ? `“${named[1] ?? named[2]}”` : subject.slice(1, -1)} matched`;
+}
+
+const CLASS_DETAILS: Readonly<Record<string, string>> = {
+  '.': 'all but a newline, unless the m flag is on',
+  '\\d': '0-9',
+  '\\D': 'any character that \\d does not match',
+  '\\w': 'a-z, A-Z, 0-9, _',
+  '\\W': 'any character that \\w does not match',
+  '\\s': 'space, tab, newline, carriage return, form feed, vertical tab',
+  '\\S': 'any character that \\s does not match',
+  '\\h': '0-9, a-f, A-F',
+  '\\H': 'any character that \\h does not match',
+  '\\R': '\\r\\n, or one of \\n, \\v, \\f, \\r, U+0085, U+2028, U+2029',
+  '\\X': 'one character as a reader sees it, with its combining marks',
+};
+
+// The (?u) option widens these three classes beyond ASCII.
+const UNICODE_DETAILS: Readonly<Record<string, string>> = {
+  '\\d': 'any Unicode digit',
+  '\\w': 'any Unicode word character',
+  '\\s': 'any Unicode space',
+};
+
+/** What a character class matches, or undefined for a class with no wording. `unicode` adds what (?u) widens it to. */
+export function classDetail(source: string, unicode: boolean): string | undefined {
+  const detail = CLASS_DETAILS[source];
+  const wider = UNICODE_DETAILS[source];
+  return unicode && detail && wider ? `${detail}, or ${wider} while (?u) is on` : detail;
+}
+
+const GROUP_DETAILS: Readonly<Record<string, string>> = {
+  capture: 'captures the text that it matches',
+  named: 'captures the text that it matches',
+  atomic: 'once it matches, it does not give characters back',
+  absence: 'any text that does not contain a match of what is inside',
+  lookahead: 'the text ahead must match, but it is not part of the match',
+  nlookahead: 'the text ahead must not match',
+  lookbehind: 'the text behind must match, but it is not part of the match',
+  nlookbehind: 'the text behind must not match',
+};
+
+/** What a kind of group does, or undefined when its label says it all. */
+export const groupDetail = (type: string): string | undefined => GROUP_DETAILS[type];

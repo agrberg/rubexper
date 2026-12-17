@@ -1,5 +1,6 @@
 import type { Node, Seq } from '../parser/ast.ts';
-import { groupLabel, leafLabel, quantifierLabel } from './labels.ts';
+import { usesUnicodeOption } from './explain.ts';
+import { conditionLabel, groupLabel, leafLabel, quantifierLabel } from './labels.ts';
 import {
   ARROW,
   CURVE,
@@ -7,11 +8,12 @@ import {
   GAP,
   LABEL_H,
   PAD,
-  containsNamedGroup,
+  captureNumbers,
   escapeXml,
   leaf,
   mergeLiterals,
   setFrameClass,
+  sourceGroup,
   textWidth,
 } from './layout.ts';
 import { COLORS, captureIndex } from './palette.ts';
@@ -43,11 +45,12 @@ const haloCaption = (label: string, x: number, y: number, cls: string): string =
   `<text class="${cls}" x="${x}" y="${y}" stroke="${COLORS.background}" stroke-width="5" paint-order="stroke">${escapeXml(label)}</text>`;
 
 class VLayout {
-  private captures = 0;
-  private readonly namedGroups: boolean;
+  private readonly captureNumber: Map<Node, number>;
+  private readonly unicode: boolean;
 
   constructor(root: Seq) {
-    this.namedGroups = containsNamedGroup(root);
+    this.captureNumber = captureNumbers(root);
+    this.unicode = usesUnicodeOption(root);
   }
 
   seq(items: Node[]): VBox {
@@ -69,6 +72,11 @@ class VLayout {
   }
 
   private node(node: Node): VBox {
+    const box = this.draw(node);
+    return { ...box, svg: sourceGroup(node, box.svg, this.captureNumber.get(node) ?? null, this.unicode) };
+  }
+
+  private draw(node: Node): VBox {
     switch (node.k) {
       case 'seq':
         return this.seq(node.c);
@@ -147,8 +155,7 @@ class VLayout {
 
   private group(node: Extract<Node, { k: 'group' }>): VBox {
     if (node.t === 'options_switch') return vleaf(groupLabel(node.t, node.s, null), 'anchor');
-    let number: number | null = null;
-    if (node.t === 'named' || (node.t === 'capture' && !this.namedGroups)) number = ++this.captures;
+    const number = this.captureNumber.get(node) ?? null;
     const inner = this.seq(node.c);
     const label = groupLabel(node.t, node.s, number);
     if (!label) return inner;
@@ -159,8 +166,7 @@ class VLayout {
   private conditional(node: Extract<Node, { k: 'cond'; t: 'open' }>): VBox {
     const [condition, ...branches] = node.c;
     const subject = condition!.k === 'cond' && condition!.t === 'condition' ? condition!.s : '';
-    const named = /^\((?:<(.*)>|'(.*)')\)$/.exec(subject);
-    const label = `if group ${named ? `“${named[1] ?? named[2]}”` : subject.slice(1, -1)} matched`;
+    const label = conditionLabel(subject);
     const labels = ['then', 'else'];
     const parts = branches.map((branch, i) => framed(this.node(branch), labels[i]!, 'frame'));
     return framed(stack(parts), label, 'frame');

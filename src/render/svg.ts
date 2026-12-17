@@ -1,5 +1,5 @@
 import type { Seq } from '../parser/ast.ts';
-import { layoutRoot } from './layout.ts';
+import { escapeXml, layoutRoot } from './layout.ts';
 import { layoutVertical } from './layout-vertical.ts';
 import { CAPTURE_COLORS, COLORS } from './palette.ts';
 
@@ -37,7 +37,7 @@ const STYLE = `
   .caption.assertion { fill: ${C.assertion.caption}; }
   .caption.charset { fill: ${C.oneOf.caption}; }
   .caption.negated { fill: ${C.noneOf.caption}; }
-  .frame { fill: none; stroke: ${C.group.stroke}; stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .frame { fill: none; stroke: ${C.group.stroke}; stroke-width: 1.5; stroke-dasharray: 5 3; pointer-events: visible; }
 ${CAPTURE_COLORS.map(
   (color, index) => `  .frame.capture-${index} { stroke: ${color.stroke}; }
   .caption.capture-${index} { fill: ${color.caption}; }`,
@@ -45,9 +45,23 @@ ${CAPTURE_COLORS.map(
   .frame.assertion { stroke: ${C.assertion.stroke}; }
   .frame.charset { stroke: ${C.oneOf.stroke}; stroke-dasharray: none; fill: ${C.oneOf.fill}; }
   .frame.negated { stroke: ${C.noneOf.stroke}; fill: ${C.noneOf.fill}; }
+  .hot > .node, .hot > .frame { stroke-width: 3.5; }
+  .hot > .rail { stroke-width: 3.5; }
+  .hot > .node.anchor { stroke: ${C.anchor.lit}; }
+  g.hot:not([data-repeat]):not(:has(> .node, > .frame)) { filter: drop-shadow(0 0 3px ${C.terminal}); }
+  @media (forced-colors: active) { .hot > .node, .hot > .node.anchor, .hot > .frame, .hot > .rail { stroke: Highlight; } }
 `;
 
-function renderVerticalSvg(root: Seq, flags: string): string {
+/** The name that a screen reader reads for the whole diagram. */
+export const diagramLabel = (source: string, flags: string): string => `Diagram of /${source}/${flags}`;
+
+// role="img" hides the labels and titles inside the diagram, which would repeat each other when read.
+const openSvg = (width: number, height: number, label: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"` +
+  (label ? ` role="img" aria-label="${escapeXml(label)}"` : '') +
+  '>';
+
+function renderVerticalSvg(root: Seq, flags: string, label: string): string {
   const box = layoutVertical(root);
   const names = FLAG_NAMES.filter(([flag]) => flags.includes(flag)).map(([, name]) => name);
   const legend = names.length ? `Flags: ${names.join(', ')}` : '';
@@ -60,7 +74,7 @@ function renderVerticalSvg(root: Seq, flags: string): string {
   const endY = boxY + box.h + END_RAIL + END_RADIUS;
   const height = endY + END_RADIUS + MARGIN;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
+    openSvg(width, height, label) +
     `<style>${STYLE}</style>` +
     `<rect class="bg" width="${width}" height="${height}"/>` +
     (legend ? `<text class="caption legend" x="${MARGIN}" y="${MARGIN + 6}">${legend}</text>` : '') +
@@ -73,8 +87,8 @@ function renderVerticalSvg(root: Seq, flags: string): string {
   );
 }
 
-export function renderSvg(root: Seq, flags = '', vertical = false): string {
-  if (vertical) return renderVerticalSvg(root, flags);
+export function renderSvg(root: Seq, flags = '', vertical = false, label = ''): string {
+  if (vertical) return renderVerticalSvg(root, flags, label);
   const box = layoutRoot(root);
   const startX = MARGIN + END_RADIUS;
   const boxX = startX + END_RADIUS + END_RAIL;
@@ -86,7 +100,7 @@ export function renderSvg(root: Seq, flags = '', vertical = false): string {
   const height = legendH + box.h + 2 * MARGIN;
   const y = legendH + MARGIN + box.mid;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
+    openSvg(width, height, label) +
     `<style>${STYLE}</style>` +
     `<rect class="bg" width="${width}" height="${height}"/>` +
     (legend ? `<text class="caption legend" x="${MARGIN}" y="${MARGIN + 6}">${legend}</text>` : '') +

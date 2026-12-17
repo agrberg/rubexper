@@ -20,6 +20,7 @@ input (source + flags)
 - Validation that Ruby does at compile time happens in the parser: range order, reference targets (`validateRefs`), and fixed width in lookbehind (`checkLookbehind`).
 - `parser/properties.ts` lists every `\p{…}` name that Ruby accepts. It is generated. Do not edit it by hand. See "Generated files" below.
 - Every error is a `RegexSyntaxError` with a `position`. The page shows the message and the position.
+- `spanOf(node)` returns the `[start, end)` range of a node in the source, in UTF-16 units. `quantifierSpanOf(node)` returns the range of only the quantifier characters of a `q` node. The ranges live in a `WeakMap` and not in the AST, so the conformance JSON does not change. A node that `parse` did not build has no range.
 
 ## AST
 
@@ -43,8 +44,10 @@ The shape must match `spec/support/normalize.rb`. If you change one, change the 
 - `Layout.seq` merges adjacent literals (`mergeLiterals`) and stacks boxes left to right.
 - `alternation`, `quantified`, `group`, `conditional`, and `set` handle one node kind each.
 - `render/layout-vertical.ts` draws the same nodes top to bottom: sequences run down, alternation branches sit side by side, a bypass runs down the left, and a loop runs down the right. A `VBox` has `cx` (the x position of the rail) in place of `mid`. The two layouts share the constants and the leaf drawing from `layout.ts`. A test checks that both layouts draw the same labels for every pattern in the conformance corpus.
+- Each drawn box sits in a `<g data-src="start-end">` (`sourceGroup` in `layout.ts`) that holds the range of the pattern that it draws. A merged run of literals gets the union of its ranges. A repeat box wraps its atom but holds only the range of its quantifier characters, and it has the attribute `data-repeat`. The group also holds a `<title>` with the line from `explain`, which gives a tooltip. The root `<svg>` has `role="img"` and an `aria-label` from `diagramLabel`, so a screen reader reads one name for the diagram and not every label and title. The explanation panel carries the detail for a screen reader, and `#caret-box`, a `role="status"` region, announces the explanation of the box under the caret. Sequences, comments, and conditions draw no box and get no `data-src`.
 - `render/labels.ts` holds all user-visible text, such as "word character" or "start of line".
-- `render/svg.ts` holds the CSS and the outer `<svg>`. `renderSvg(root, flags, vertical)` picks the layout. The default is left to right. Colors and node classes (`literal`, `escape`, `class`, `anchor`, `charset`) live there.
+- `render/explain.ts` returns one plain-English line for a node, built from the wording in `labels.ts`. A node with no wording gets its own source text. A line for `\d`, `\w`, or `\s` mentions Unicode only when the pattern turns on `(?u)` somewhere (`usesUnicodeOption`).
+- `render/svg.ts` holds the CSS and the outer `<svg>`. `renderSvg(root, flags, vertical, label)` picks the layout. The default is left to right. A caller passes `diagramLabel(source, flags)` as `label`. Without a label the root `<svg>` has no `role` and no name. Colors and node classes (`literal`, `escape`, `class`, `anchor`, `charset`) live there.
 
 Layout constants (`CHAR_W`, `ROW_H`, and others) are fixed numbers. Text width is an estimate (`CHAR_W` per character), so there is no font measurement.
 
@@ -57,6 +60,10 @@ Layout constants (`CHAR_W`, `ROW_H`, and others) are fixed numbers. Text width i
 The hash can also hold test strings: `#<literal>&t=<row>&t=<row>`. `decodeLink` reads the `&t=` parts only when the text before the first raw `&` is a valid `/…/flags` literal and at least one part follows, each with the key `t`, so a hand-typed pattern such as `#a&b`, `#/foo/i&bar`, or `#/foo/&` stays one pattern. `encodeURIComponent` escapes every `&` in a link that rubexper writes.
 
 `docs.html` is a second Vite entry, built from `docs.ts`. It cannot be a route of the main page because the main page uses the whole hash for the pattern. `chrome.ts` returns the header and footer strings for both pages. `docs-content.ts` lists the documented constructs, and `docs-content.test.ts` parses each one, so a construct that the parser rejects fails CI.
+
+`source-link.ts` links the diagram to the pattern input. A box under the pointer, or a box that a tap pinned, gets the class `hot`, and its range gets a `<mark>` in a transparent mirror behind the input. A tap keeps its box until the next tap, because a finger lifts at once. The box that holds the caret, or the character before the caret at the end of the input, gets the same treatment, and the diagram scrolls sideways to show it. A scroll that ends within 64 px of the start or the end goes on to that end when the box still shows there, so the start and end circles show. A line of the panel that the pointer is over or that a tap pinned scrolls the diagram to its box in the same way.
+
+`explanation.ts` fills the `Explanation` panel under the diagram. The panel starts closed and holds no lines until the reader opens it. It reads the drawn diagram and writes one line for each `data-src` group, with the characters of the pattern and the title of the group, so the panel and the diagram list the same boxes. The panel lists an atom first, then the contents of the atom, then its quantifiers. The lines of the boxes inside a box sit in a nested `<ol role="list">` inside its line, so a screen reader announces the nesting. A line takes part in the same link as its box.
 
 SVG download uses a Blob. PNG download draws the SVG on a canvas at 2x scale.
 

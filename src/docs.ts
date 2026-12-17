@@ -2,13 +2,13 @@ import { applyPalette, renderFooter, renderHeader } from './chrome.ts';
 import { CONSTRUCTS, JOKE, ORIGINS_HTML, type Construct } from './docs-content.ts';
 import { details, escapeHtml } from './html.ts';
 import { parse } from './parser/parser.ts';
-import { renderSvg } from './render/svg.ts';
+import { diagramLabel, renderSvg } from './render/svg.ts';
 import { encodeHash } from './url.ts';
 
 applyPalette();
 
 function diagram({ source, flags }: Construct): string {
-  return `<div class="diagram">${renderSvg(parse(source, flags), flags)}</div>`;
+  return `<div class="diagram">${renderSvg(parse(source, flags), flags, false, diagramLabel(source, flags))}</div>`;
 }
 
 function renderConstruct(construct: Construct): string {

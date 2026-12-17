@@ -9,10 +9,12 @@ import {
 import { watchDiagramBox } from './diagram-box.ts';
 import { renderExample } from './example-html.ts';
 import { EXAMPLES } from './examples.ts';
+import { fillExplanation } from './explanation.ts';
 import { RegexSyntaxError } from './parser/ast.ts';
 import { parse } from './parser/parser.ts';
 import { PALETTE } from './render/palette.ts';
-import { renderSvg } from './render/svg.ts';
+import { diagramLabel, renderSvg } from './render/svg.ts';
+import { linkSource } from './source-link.ts';
 import type { TestBox } from './tests-box.ts';
 import { shareLink, decodeLink, locationHash, type RegexInput } from './url.ts';
 
@@ -25,16 +27,24 @@ app.innerHTML = `
   <section id="workspace">
   <form id="form">
     <span class="slash">/</span>
-    <input id="source" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
+    <span class="source-field">
+      <span class="source-mirror" aria-hidden="true"></span>
+      <input id="source" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression" />
+    </span>
     <span class="slash">/</span>
     <input id="flags" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="5" pattern="[mixnu]*" aria-label="Flags" />
   </form>
   <div id="error" role="alert" hidden></div>
+  <div id="caret-box" class="visually-hidden" role="status"></div>
   <div id="diagram-frame" hidden>
     <div id="diagram" role="region" aria-label="Regex diagram" aria-live="polite"></div>
     <button type="button" id="view-full" aria-label="View full size" title="View full size">${renderExpandIcon()}</button>
     <button type="button" id="toggle-orientation"></button>
   </div>
+  <details id="explanation" hidden>
+    <summary>Explanation</summary>
+    <ol role="list"></ol>
+  </details>
   <details id="tests">
     <summary>Test strings</summary>
     <div id="tests-body"></div>
@@ -66,7 +76,17 @@ const errorBox = app.querySelector<HTMLDivElement>('#error')!;
 const diagram = app.querySelector<HTMLDivElement>('#diagram')!;
 const diagramFrame = app.querySelector<HTMLDivElement>('#diagram-frame')!;
 const orientationButton = app.querySelector<HTMLButtonElement>('#toggle-orientation')!;
+const explanation = app.querySelector<HTMLDetailsElement>('#explanation')!;
 const refreshDiagramBox = watchDiagramBox(diagram);
+const followCaret = linkSource(
+  app,
+  sourceInput,
+  app.querySelector<HTMLElement>('.source-mirror')!,
+  diagram,
+  explanation,
+  app.querySelector<HTMLElement>('#caret-box')!,
+);
+explanation.addEventListener('toggle', fillPanel);
 const PHONE_WIDTH = '(max-width: 600px)';
 // jsdom has no `matchMedia`.
 let vertical = window.matchMedia?.(PHONE_WIDTH).matches ?? false;
@@ -134,10 +154,20 @@ function openTestBox(): Promise<TestBox | undefined> {
   return testBox;
 }
 
+// A closed panel holds no lines, so the page does not grow with a list that nobody reads.
+function fillPanel(): void {
+  const list = explanation.querySelector('ol')!;
+  if (explanation.open) fillExplanation(list, diagram, sourceInput.value);
+  else list.replaceChildren();
+}
+
 function showDiagram(svg: string): void {
   currentSvg = svg;
   diagram.innerHTML = svg;
+  explanation.hidden = svg === '';
+  fillPanel();
   diagramFrame.hidden = svg === '';
+  followCaret();
   refreshDiagramBox();
 }
 
@@ -158,7 +188,9 @@ function render(): void {
     return;
   }
   try {
-    showDiagram(renderSvg(parse(input.source, input.flags), input.flags, vertical));
+    showDiagram(
+      renderSvg(parse(input.source, input.flags), input.flags, vertical, diagramLabel(input.source, input.flags)),
+    );
     errorBox.hidden = true;
   } catch (error) {
     if (!(error instanceof RegexSyntaxError)) throw error;

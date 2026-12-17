@@ -1,6 +1,8 @@
 import type { Node, Seq } from '../parser/ast.ts';
+import { quantifierSpanOf, spanOf, type Span } from '../parser/parser.ts';
+import { explain, usesUnicodeOption } from './explain.ts';
 import { captureIndex } from './palette.ts';
-import { groupLabel, leafLabel, quantifierLabel } from './labels.ts';
+import { conditionLabel, groupLabel, leafLabel, quantifierLabel } from './labels.ts';
 
 /** A drawn fragment. `svg` is in local coordinates; `mid` is the y of the rail that enters and leaves it. */
 export interface Box {
@@ -39,11 +41,12 @@ const text = (label: string, x: number, y: number, cls: string): string =>
   `<text class="${cls}" x="${x}" y="${y}">${escapeXml(label)}</text>`;
 
 class Layout {
-  private captures = 0;
-  private readonly namedGroups: boolean;
+  private readonly captureNumber: Map<Node, number>;
+  private readonly unicode: boolean;
 
   constructor(root: Seq) {
-    this.namedGroups = containsNamedGroup(root);
+    this.captureNumber = captureNumbers(root);
+    this.unicode = usesUnicodeOption(root);
   }
 
   seq(items: Node[]): Box {
@@ -63,6 +66,11 @@ class Layout {
   }
 
   private node(node: Node): Box {
+    const box = this.draw(node);
+    return { ...box, svg: sourceGroup(node, box.svg, this.captureNumber.get(node) ?? null, this.unicode) };
+  }
+
+  private draw(node: Node): Box {
     switch (node.k) {
       case 'seq':
         return this.seq(node.c);
@@ -142,8 +150,7 @@ class Layout {
 
   private group(node: Extract<Node, { k: 'group' }>): Box {
     if (node.t === 'options_switch') return leaf(groupLabel(node.t, node.s, null), 'anchor');
-    let number: number | null = null;
-    if (node.t === 'named' || (node.t === 'capture' && !this.namedGroups)) number = ++this.captures;
+    const number = this.captureNumber.get(node) ?? null;
     const inner = this.seq(node.c);
     const label = groupLabel(node.t, node.s, number);
     if (!label) return inner;
@@ -154,8 +161,7 @@ class Layout {
   private conditional(node: Extract<Node, { k: 'cond'; t: 'open' }>): Box {
     const [condition, ...branches] = node.c;
     const subject = condition!.k === 'cond' && condition!.t === 'condition' ? condition!.s : '';
-    const named = /^\((?:<(.*)>|'(.*)')\)$/.exec(subject);
-    const label = `if group ${named ? `“${named[1] ?? named[2]}”` : subject.slice(1, -1)} matched`;
+    const label = conditionLabel(subject);
     const labels = ['then', 'else'];
     const parts = branches.map((branch, i) => framed(this.node(branch), labels[i]!, 'frame'));
     return framed(stack(parts), label, 'frame');
@@ -181,19 +187,55 @@ class Layout {
   }
 }
 
-export function containsNamedGroup(node: Node): boolean {
+function containsNamedGroup(node: Node): boolean {
   if (node.k === 'group' && node.t === 'named') return true;
   return 'c' in node && node.c.some(containsNamedGroup);
 }
+
+/** The number of each group that captures, in the order that Ruby counts them. Once a pattern has a named group, plain groups do not capture. */
+export function captureNumbers(root: Node): Map<Node, number> {
+  const named = containsNamedGroup(root);
+  const numbers = new Map<Node, number>();
+  const visit = (node: Node): void => {
+    if (node.k === 'group' && (node.t === 'named' || (node.t === 'capture' && !named)))
+      numbers.set(node, numbers.size + 1);
+    if ('c' in node) node.c.forEach(visit);
+  };
+  visit(root);
+  return numbers;
+}
+
+const mergedSpans = new WeakMap<Node, Span>();
+const rangeOf = (node: Node): Span | undefined => spanOf(node) ?? mergedSpans.get(node);
 
 export function mergeLiterals(items: Node[]): Node[] {
   const merged: Node[] = [];
   for (const item of items) {
     const last = merged[merged.length - 1];
-    if (item.k === 'lit' && last?.k === 'lit') merged[merged.length - 1] = { k: 'lit', s: last.s + item.s };
-    else merged.push(item);
+    if (item.k === 'lit' && last?.k === 'lit') {
+      const run: Node = { k: 'lit', s: last.s + item.s };
+      const first = rangeOf(last);
+      const final = rangeOf(item);
+      if (first && final) mergedSpans.set(run, [first[0], final[1]]);
+      merged[merged.length - 1] = run;
+    } else merged.push(item);
   }
   return merged;
+}
+
+const DRAWS_NO_BOX = (node: Node): boolean =>
+  node.k === 'seq' || node.k === 'comment' || (node.k === 'cond' && node.t === 'condition');
+
+/**
+ * Tags the drawing of `node` with the characters of the pattern that it came from, and with a title that explains it.
+ * A repeat draws its loop around the atom, but it links to the quantifier characters only, and it says so with `data-repeat`.
+ */
+export function sourceGroup(node: Node, svg: string, captureNumber: number | null, unicode: boolean): string {
+  if (DRAWS_NO_BOX(node)) return svg;
+  const span = node.k === 'q' ? quantifierSpanOf(node) : rangeOf(node);
+  if (!span) return svg;
+  const repeat = node.k === 'q' ? ' data-repeat' : '';
+  return `<g data-src="${span[0]}-${span[1]}"${repeat}><title>${escapeXml(explain(node, captureNumber, unicode))}</title>${svg}</g>`;
 }
 
 function emptyBox(): Box {

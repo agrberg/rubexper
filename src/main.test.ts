@@ -317,3 +317,375 @@ describe('diagram layout', () => {
     });
   });
 });
+
+describe('hover link', () => {
+  const marked = () => document.querySelector('.source-mirror mark')?.textContent ?? null;
+  const box = (range: string) => $(`#diagram [data-src="${range}"]`);
+  const fire = (target: Element, type: string, init: object = {}) =>
+    target.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), init));
+
+  it('marks the characters of the box under the pointer, and clears them when the pointer leaves', async () => {
+    await start();
+    type('#source', 'ab+c');
+    fire(box('2-3'), 'pointerover');
+    expect(marked()).toBe('+');
+    expect(box('2-3').classList.contains('hot')).toBe(true);
+
+    fire($('#diagram'), 'pointerleave');
+    expect(marked()).toBeNull();
+    expect(box('2-3').classList.contains('hot')).toBe(false);
+  });
+
+  it('moves the mark from one box to the next', async () => {
+    await start();
+    type('#source', 'ab+c');
+    fire(box('2-3'), 'pointerover');
+    fire(box('3-4'), 'pointerover');
+    expect(marked()).toBe('c');
+    expect(box('2-3').classList.contains('hot')).toBe(false);
+  });
+
+  it('marks nothing for a pointer over the background of the diagram', async () => {
+    await start();
+    type('#source', 'ab');
+    fire(box('0-2'), 'pointerover');
+    fire($('#diagram .bg'), 'pointerover');
+    expect(marked()).toBeNull();
+    expect(document.querySelector('#diagram .hot')).toBeNull();
+  });
+
+  it('keeps the mark after a tap lifts, and clears it on a tap outside the diagram', async () => {
+    await start();
+    type('#source', 'ab+c');
+    fire(box('3-4'), 'pointerover', { pointerType: 'touch' });
+    fire($('#diagram'), 'pointerleave', { pointerType: 'touch' });
+    box('3-4').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(marked()).toBe('c');
+
+    $('#source').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(marked()).toBeNull();
+  });
+
+  it('clears the mark when a touch that starts on a box moves off it without a tap', async () => {
+    await start();
+    type('#source', 'ab+c');
+    fire(box('3-4'), 'pointerover', { pointerType: 'touch' });
+    fire($('#diagram'), 'pointerleave', { pointerType: 'touch' });
+    expect(marked()).toBeNull();
+    expect(document.querySelector('#diagram .hot')).toBeNull();
+  });
+
+  it('clears the mark when the pattern changes', async () => {
+    await start();
+    type('#source', 'ab');
+    fire(box('0-2'), 'pointerover');
+    type('#source', 'abc');
+    expect(marked()).toBeNull();
+  });
+
+  it('keeps the characters of the pattern readable under the mark', async () => {
+    await start();
+    type('#source', 'a<b');
+    fire(box('0-3'), 'pointerover');
+    expect($('.source-mirror').textContent).toBe('a<b');
+  });
+});
+
+describe('caret link', () => {
+  const marked = () => document.querySelector('.source-mirror mark')?.textContent ?? null;
+  const hotBoxes = () => [...document.querySelectorAll('#diagram .hot')].map((box) => box.getAttribute('data-src'));
+  const placeCaret = (start: number, end = start) => {
+    const input = $<HTMLInputElement>('#source');
+    input.focus();
+    input.setSelectionRange(start, end);
+    document.dispatchEvent(new Event('selectionchange'));
+  };
+
+  it('lights the box of the character after the caret', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(1);
+    expect(hotBoxes()).toEqual(['1-2']);
+    expect(marked()).toBe('b');
+  });
+
+  it('lights the box of the character before the caret when the caret is at the end', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(4);
+    expect(hotBoxes()).toEqual(['3-4']);
+  });
+
+  it('lights the box that holds the selection, and none when no single box holds it', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(2);
+    expect(hotBoxes()).toEqual(['2-3']);
+    placeCaret(1, 2);
+    expect(hotBoxes()).toEqual(['1-2']);
+    placeCaret(1, 3);
+    expect(hotBoxes()).toEqual([]);
+    expect(marked()).toBeNull();
+  });
+
+  it('lights nothing for a caret in a comment or in skipped whitespace', async () => {
+    await start();
+    type('#flags', 'x');
+    type('#source', 'a # note');
+    placeCaret(5);
+    expect(hotBoxes()).toEqual([]);
+    type('#source', 'a \\d');
+    placeCaret(1);
+    expect(hotBoxes()).toEqual([]);
+    expect(marked()).toBeNull();
+  });
+
+  it('lights the merged box for a caret in whitespace between two literals', async () => {
+    await start();
+    type('#flags', 'x');
+    type('#source', 'a b');
+    placeCaret(1);
+    expect(hotBoxes()).toEqual(['0-3']);
+  });
+
+  it('lights the new box after the pattern changes, and nothing after the input loses focus', async () => {
+    await start();
+    type('#source', 'ab');
+    placeCaret(1);
+    type('#source', 'xyz');
+    expect(hotBoxes()).toEqual(['0-3']);
+    $('#source').dispatchEvent(new FocusEvent('blur'));
+    expect(hotBoxes()).toEqual([]);
+  });
+
+  it('shows the diagram before it scrolls to the box under the caret, because a hidden diagram has no size', async () => {
+    await start();
+    const hiddenWhenMeasured: boolean[] = [];
+    const measure = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      hiddenWhenMeasured.push(Boolean($<HTMLElement>('#diagram-frame').hidden));
+      return new DOMRect();
+    });
+    const input = $<HTMLInputElement>('#source');
+    input.focus();
+    type('#source', 'ab');
+    measure.mockRestore();
+    expect(hiddenWhenMeasured.length).toBeGreaterThan(0);
+    expect(hiddenWhenMeasured).not.toContain(true);
+  });
+
+  const spoken = () => $('#caret-box').textContent;
+
+  it('says what the box under the caret does, for a screen reader', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(2);
+    expect(spoken()).toBe('1 or more times');
+    placeCaret(3);
+    expect(spoken()).toBe('the character “c”');
+    expect($('#caret-box').getAttribute('role')).toBe('status');
+  });
+
+  it('says nothing for a hover, for a caret in no box, or after the input loses focus', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(2);
+    $('#diagram [data-src="3-4"]').dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(spoken()).toBe('1 or more times');
+    placeCaret(1, 3);
+    expect(spoken()).toBe('');
+    placeCaret(2);
+    $('#source').dispatchEvent(new FocusEvent('blur'));
+    expect(spoken()).toBe('');
+  });
+
+  it('goes back to the box under the caret when the pointer moves to the background of the diagram', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(0);
+    $('#diagram [data-src="3-4"]').dispatchEvent(new Event('pointerover', { bubbles: true }));
+    $('#diagram .bg').dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(hotBoxes()).toEqual(['0-1']);
+    expect(marked()).toBe('a');
+  });
+
+  it('follows a caret that moves with no selection event, as a key press can', async () => {
+    await start();
+    type('#source', 'ab+c');
+    const input = $<HTMLInputElement>('#source');
+    input.focus();
+    expect(hotBoxes()).toEqual(['3-4']);
+    input.setSelectionRange(1, 1);
+    input.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+    expect(hotBoxes()).toEqual(['1-2']);
+  });
+
+  it('goes back to the box under the caret when the pointer leaves a box', async () => {
+    await start();
+    type('#source', 'ab+c');
+    placeCaret(0);
+    $('#diagram [data-src="3-4"]').dispatchEvent(new Event('pointerover', { bubbles: true }));
+    expect(hotBoxes()).toEqual(['3-4']);
+    $('#diagram').dispatchEvent(new Event('pointerleave'));
+    expect(hotBoxes()).toEqual(['0-1']);
+  });
+});
+
+describe('name of the diagram for a screen reader', () => {
+  it('names the drawn diagram with its pattern and flags', async () => {
+    await start();
+    type('#flags', 'i');
+    type('#source', 'ab+c');
+    const svg = $('#diagram svg');
+    expect(svg.getAttribute('role')).toBe('img');
+    expect(svg.getAttribute('aria-label')).toBe('Diagram of /ab+c/i');
+  });
+});
+
+describe('explanation panel', () => {
+  const lines = () => [...document.querySelectorAll<HTMLLIElement>('#explanation li')];
+  const hot = () =>
+    [...document.querySelectorAll('.hot')].map(
+      (element) => `${element.tagName.toUpperCase()}:${element.getAttribute('data-src')}`,
+    );
+  const fire = (target: Element, type: string) => target.dispatchEvent(new Event(type, { bubbles: true }));
+  const row = (line: Element) => line.querySelector(':scope > .row')!;
+
+  const setOpen = (open: boolean) => {
+    $<HTMLDetailsElement>('#explanation').open = open;
+    $('#explanation').dispatchEvent(new Event('toggle'));
+  };
+  const startOpen = async () => {
+    await start();
+    setOpen(true);
+  };
+
+  it('lists nothing while the panel is closed, and lists the lines when it opens', async () => {
+    await start();
+    type('#source', 'ab+c');
+    expect(lines()).toEqual([]);
+    setOpen(true);
+    expect(lines()).toHaveLength(4);
+  });
+
+  it('keeps the lines up to date while open, and drops them when it closes', async () => {
+    await startOpen();
+    type('#source', 'ab');
+    expect(lines()).toHaveLength(1);
+    type('#source', 'a|b');
+    expect(lines()).toHaveLength(3);
+    setOpen(false);
+    expect(lines()).toEqual([]);
+    type('#source', 'abc');
+    expect(lines()).toEqual([]);
+  });
+
+  it('lists a line for each drawn box in pattern order, with the source and the explanation', async () => {
+    await startOpen();
+    type('#source', 'ab+c');
+    expect(lines().map((line) => line.dataset.src)).toEqual(['0-1', '1-2', '2-3', '3-4']);
+    expect(lines()[2]!.textContent).toBe('+ 1 or more times');
+    expect(lines()[2]!.querySelector('code')!.textContent).toBe('+');
+  });
+
+  const depth = (line: Element) => {
+    let count = 0;
+    for (let up = line.parentElement?.closest('li'); up; up = up.parentElement?.closest('li')) count++;
+    return count;
+  };
+
+  it('puts the lines of the boxes inside a box in a list of their own, which a screen reader announces', async () => {
+    await startOpen();
+    type('#source', '(a+)');
+    expect(lines().map(depth)).toEqual([0, 1, 2]);
+    const lists = [...document.querySelectorAll('#explanation ol')];
+    expect(lists).toHaveLength(3);
+    expect(lists.map((list) => list.getAttribute('role'))).toEqual(['list', 'list', 'list']);
+    expect(lines()[0]!.querySelector(':scope > ol > li')).toBe(lines()[1]);
+  });
+
+  it('lights only the row of a line, and not the lines inside it', async () => {
+    await startOpen();
+    type('#source', '(a+)');
+    fire(row(lines()[0]!), 'pointerover');
+    expect(lines()[0]!.classList.contains('hot')).toBe(true);
+    expect(lines()[1]!.classList.contains('hot')).toBe(false);
+    expect(lines()[0]!.querySelector(':scope > .row code')!.textContent).toBe('(a+)');
+  });
+
+  it('lists an atom, then the contents of a group, then its quantifiers, so that a quantifier does not read as part of the contents', async () => {
+    await startOpen();
+    type('#source', 'a{2,3}+');
+    expect(lines().map((line) => `${line.dataset.src}@${depth(line)}`)).toEqual(['0-1@0', '1-6@1', '6-7@1']);
+    type('#source', '(?:ab)+c');
+    expect(lines().map((line) => `${line.querySelector('code')!.textContent}@${depth(line)}`)).toEqual([
+      '(?:ab)@0',
+      'ab@1',
+      '+@1',
+      'c@0',
+    ]);
+  });
+
+  it('shows the source as text, and gives a comment no line', async () => {
+    await startOpen();
+    type('#flags', 'x');
+    type('#source', 'a<b> # note');
+    expect(lines().map((line) => line.querySelector('code')!.textContent)).toEqual(['a<b>']);
+    expect(document.querySelector('#explanation code b')).toBeNull();
+  });
+
+  it('is hidden while no diagram is drawn', async () => {
+    await startOpen();
+    type('#source', 'a');
+    expect($<HTMLElement>('#explanation').hidden).toBe(false);
+    type('#source', '(');
+    expect($<HTMLElement>('#explanation').hidden).toBe(true);
+    expect(lines()).toEqual([]);
+    type('#source', '');
+    expect($<HTMLElement>('#explanation').hidden).toBe(true);
+  });
+
+  it('lights the box and the characters of a line under the pointer', async () => {
+    await startOpen();
+    type('#source', 'ab+c');
+    fire(row(lines()[2]!), 'pointerover');
+    expect(hot().sort()).toEqual(['G:2-3', 'LI:2-3']);
+    expect(document.querySelector('.source-mirror mark')!.textContent).toBe('+');
+
+    fire($('#explanation'), 'pointerleave');
+    expect(hot()).toEqual([]);
+  });
+
+  it('keeps the box and the characters of a line that a tap lit', async () => {
+    await startOpen();
+    type('#source', 'ab+c');
+    fire(row(lines()[2]!), 'pointerover');
+    fire($('#explanation'), 'pointerleave');
+    row(lines()[2]!).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(hot().sort()).toEqual(['G:2-3', 'LI:2-3']);
+    expect(document.querySelector('.source-mirror mark')!.textContent).toBe('+');
+  });
+
+  it('lights the line of a box under the pointer', async () => {
+    await startOpen();
+    type('#source', 'ab+c');
+    fire($('#diagram [data-src="3-4"]'), 'pointerover');
+    expect(hot().sort()).toEqual(['G:3-4', 'LI:3-4']);
+  });
+
+  it('lights nothing for a pointer over the indent of the lines inside a line, and not the box of the line around them', async () => {
+    await startOpen();
+    type('#source', '(a+)');
+    fire(row(lines()[1]!), 'pointerover');
+    expect(hot().sort()).toEqual(['G:1-2', 'LI:1-2']);
+    fire(lines()[0]!, 'pointerover');
+    expect(hot()).toEqual([]);
+  });
+
+  it('lights nothing for a pointer over the heading of the panel', async () => {
+    await startOpen();
+    type('#source', 'ab+c');
+    fire(row(lines()[0]!), 'pointerover');
+    fire($('#explanation summary'), 'pointerover');
+    expect(hot()).toEqual([]);
+  });
+});
